@@ -19,6 +19,25 @@ jobs:
 
       - run: npm ci
 
+      - name: Generate Expo type declarations
+        # expo-env.d.ts and .expo/types/router.d.ts are gitignored and only ever
+        # written by the dev server, not by typecheck/lint/export — without this,
+        # typed-route safety and Expo's ambient types silently don't apply in CI.
+        run: |
+          CI=1 npx expo start --web &
+          EXPO_PID=$!
+          for i in $(seq 1 40); do
+            if [ -f expo-env.d.ts ] && [ -f .expo/types/router.d.ts ]; then
+              echo "Type declarations generated after ${i}s"
+              kill $EXPO_PID 2>/dev/null || true
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::Expo type declarations were not generated within 40s"
+          kill $EXPO_PID 2>/dev/null || true
+          exit 1
+
       - name: Typecheck
         run: npm run typecheck
 
