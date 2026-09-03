@@ -157,6 +157,24 @@ describe('useQuestStore', () => {
       expect(second.awarded).toBe(true);
       expect(second.unlocked).toEqual([]);
     });
+
+    it('auto-archives a one-time quest once it is completed', () => {
+      useQuestStore.getState().addQuest({ ...RUN_5K, frequency: 'oneTime' });
+      const id = useQuestStore.getState().quests[0].id;
+
+      useQuestStore.getState().completeQuest(id);
+
+      expect(useQuestStore.getState().quests[0].archived).toBe(true);
+    });
+
+    it('leaves daily and weekly quests active after completion', () => {
+      useQuestStore.getState().addQuest(RUN_5K);
+      const id = useQuestStore.getState().quests[0].id;
+
+      useQuestStore.getState().completeQuest(id);
+
+      expect(useQuestStore.getState().quests[0].archived).toBe(false);
+    });
   });
 
   describe('isCompletedToday', () => {

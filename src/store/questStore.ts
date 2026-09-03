@@ -97,7 +97,14 @@ export const useQuestStore = create<QuestState>()(
 
         set((state) => ({
           quests: state.quests.map((q) =>
-            q.id === id ? { ...q, streak, lastCompletedAt: now.toISOString() } : q
+            q.id === id
+              ? {
+                  ...q,
+                  streak,
+                  lastCompletedAt: now.toISOString(),
+                  archived: q.frequency === 'oneTime' ? true : q.archived,
+                }
+              : q
           ),
         }));
 
