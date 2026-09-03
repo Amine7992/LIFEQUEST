@@ -16,6 +16,9 @@ export function Chip({ label, selected, color = colors.primary, onPress }: ChipP
         haptics.select();
         onPress();
       }}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected }}
       style={[
         styles.chip,
         {

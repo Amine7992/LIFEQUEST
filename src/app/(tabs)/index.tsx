@@ -49,6 +49,8 @@ export default function WorldScreen() {
           </View>
           <Pressable
             hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Settings"
             onPress={() => {
               haptics.select();
               router.push('/settings');
@@ -66,9 +68,24 @@ export default function WorldScreen() {
             progressRatio={progress.progressRatio}
           />
           <View style={styles.statsRow}>
-            <StatPill icon="flame" value={bestStreak} color={colors.danger} />
-            <StatPill icon="diamond" value={hero.gold} color={colors.gold} />
-            <StatPill icon="checkmark-done" value={`${completedToday}/${quests.length}`} color={colors.success} />
+            <StatPill
+              icon="flame"
+              value={bestStreak}
+              color={colors.danger}
+              accessibilityLabel={`Best streak: ${bestStreak} days`}
+            />
+            <StatPill
+              icon="diamond"
+              value={hero.gold}
+              color={colors.gold}
+              accessibilityLabel={`Gold: ${hero.gold}`}
+            />
+            <StatPill
+              icon="checkmark-done"
+              value={`${completedToday}/${quests.length}`}
+              color={colors.success}
+              accessibilityLabel={`Completed today: ${completedToday} of ${quests.length}`}
+            />
           </View>
         </GlassCard>
 
@@ -87,7 +104,12 @@ export default function WorldScreen() {
 
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>Today&apos;s Quests</Text>
-          <Text style={styles.sectionLink} onPress={() => router.push('/quests')}>
+          <Text
+            style={styles.sectionLink}
+            accessibilityRole="link"
+            accessibilityLabel="View all quests"
+            onPress={() => router.push('/quests')}
+          >
             View all
           </Text>
         </View>
@@ -96,7 +118,12 @@ export default function WorldScreen() {
           const done = isCompletedToday(quest);
           const meta = CATEGORY_META[quest.category];
           return (
-            <GlassCard key={quest.id} style={styles.questRow}>
+            <GlassCard
+              key={quest.id}
+              style={styles.questRow}
+              accessible
+              accessibilityLabel={`${quest.title}, ${done ? 'completed today' : 'not completed today'}`}
+            >
               <View style={styles.questRowInner}>
                 <View style={[styles.questIcon, { backgroundColor: meta.color + '22' }]}>
                   <Ionicons name={meta.icon} size={18} color={meta.color} />

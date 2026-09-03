@@ -48,7 +48,12 @@ export default function SettingsScreen() {
     <ScreenBackground>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Settings</Text>
-        <Pressable hitSlop={8} onPress={() => router.back()}>
+        <Pressable
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+          onPress={() => router.back()}
+        >
           <Ionicons name="close" size={24} color={colors.textSecondary} />
         </Pressable>
       </View>
@@ -63,6 +68,7 @@ export default function SettingsScreen() {
           </View>
           <Switch
             value={remindersEnabled}
+            accessibilityLabel="Daily reminders"
             onValueChange={(value) => {
               haptics.select();
               setRemindersEnabled(value).catch(() => {});

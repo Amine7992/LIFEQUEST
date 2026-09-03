@@ -45,15 +45,27 @@ export default function ProgressScreen() {
         />
 
         <View style={styles.summaryRow}>
-          <GlassCard style={styles.summaryCard}>
+          <GlassCard
+            style={styles.summaryCard}
+            accessible
+            accessibilityLabel={`Level: ${progress.level}`}
+          >
             <Text style={styles.summaryValue}>{progress.level}</Text>
             <Text style={styles.summaryLabel}>Level</Text>
           </GlassCard>
-          <GlassCard style={styles.summaryCard}>
+          <GlassCard
+            style={styles.summaryCard}
+            accessible
+            accessibilityLabel={`Total XP: ${hero.totalXp}`}
+          >
             <Text style={styles.summaryValue}>{hero.totalXp}</Text>
             <Text style={styles.summaryLabel}>Total XP</Text>
           </GlassCard>
-          <GlassCard style={styles.summaryCard}>
+          <GlassCard
+            style={styles.summaryCard}
+            accessible
+            accessibilityLabel={`Quests completed: ${questsCompleted}`}
+          >
             <Text style={styles.summaryValue}>{questsCompleted}</Text>
             <Text style={styles.summaryLabel}>Quests</Text>
           </GlassCard>
@@ -88,7 +100,16 @@ export default function ProgressScreen() {
             const value = achievementStats[achievement.metric];
             const ratio = Math.min(1, value / achievement.goal);
             return (
-              <View key={achievement.id} style={styles.achievementRow}>
+              <View
+                key={achievement.id}
+                style={styles.achievementRow}
+                accessible
+                accessibilityLabel={
+                  unlocked
+                    ? `${achievement.title}, unlocked. ${achievement.description}`
+                    : `${achievement.title}, locked, ${value} of ${achievement.goal}. ${achievement.description}`
+                }
+              >
                 <View
                   style={[
                     styles.achievementIcon,

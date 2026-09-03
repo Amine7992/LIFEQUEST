@@ -143,6 +143,8 @@ export default function QuestsScreen() {
                   <View style={styles.rowActions}>
                     <Pressable
                       hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Edit ${item.title}`}
                       onPress={() => {
                         haptics.select();
                         router.push({ pathname: '/quest/new', params: { id: item.id } });
@@ -152,6 +154,8 @@ export default function QuestsScreen() {
                     </Pressable>
                     <Pressable
                       hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Archive ${item.title}`}
                       onPress={() => {
                         haptics.select();
                         archiveQuest(item.id);
@@ -189,7 +193,12 @@ export default function QuestsScreen() {
         }}
       />
 
-      <Pressable style={styles.fab} onPress={() => router.push('/quest/new')}>
+      <Pressable
+        style={styles.fab}
+        accessibilityRole="button"
+        accessibilityLabel="Create new quest"
+        onPress={() => router.push('/quest/new')}
+      >
         <LinearGradient
           colors={gradients.primaryButton as unknown as [string, string]}
           style={styles.fabGradient}

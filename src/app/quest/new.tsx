@@ -67,7 +67,12 @@ export default function NewQuestScreen() {
       >
         <View style={styles.header}>
           <Text style={styles.headerTitle}>{existingQuest ? 'Edit Quest' : 'New Quest'}</Text>
-          <Pressable hitSlop={8} onPress={() => router.back()}>
+          <Pressable
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            onPress={() => router.back()}
+          >
             <Ionicons name="close" size={24} color={colors.textSecondary} />
           </Pressable>
         </View>

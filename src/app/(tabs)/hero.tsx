@@ -76,15 +76,26 @@ export default function HeroScreen() {
                   maxLength={24}
                   returnKeyType="done"
                   onSubmitEditing={handleSaveName}
+                  accessibilityLabel="Hero name"
                 />
-                <Pressable hitSlop={8} onPress={handleSaveName}>
+                <Pressable
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Save name"
+                  onPress={handleSaveName}
+                >
                   <Ionicons name="checkmark-circle" size={22} color={colors.success} />
                 </Pressable>
               </View>
             ) : (
               <View style={styles.nameRow}>
                 <Text style={styles.nameText}>{hero.name}</Text>
-                <Pressable hitSlop={8} onPress={handleStartEditName}>
+                <Pressable
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Edit name"
+                  onPress={handleStartEditName}
+                >
                   <Ionicons name="pencil-outline" size={16} color={colors.textTertiary} />
                 </Pressable>
               </View>
@@ -104,7 +115,12 @@ export default function HeroScreen() {
 
         <View style={styles.grid}>
           {stats.map((stat) => (
-            <GlassCard key={stat.label} style={styles.statCard}>
+            <GlassCard
+              key={stat.label}
+              style={styles.statCard}
+              accessible
+              accessibilityLabel={`${stat.label}: ${stat.value}`}
+            >
               <Ionicons name={stat.icon} size={22} color={stat.color} />
               <Text style={styles.statValue}>{stat.value}</Text>
               <Text style={styles.statLabel}>{stat.label}</Text>
@@ -120,15 +136,24 @@ export default function HeroScreen() {
               const owned = hero.unlockedTitleIds.includes(titleDef.id);
               const equipped = hero.title === titleDef.label;
               const affordable = hero.gold >= titleDef.cost;
+              const locked = !owned && !affordable;
+              const accessibilityLabel = equipped
+                ? `${titleDef.label}, equipped`
+                : owned
+                  ? `${titleDef.label}, unlocked, tap to equip`
+                  : `${titleDef.label}, locked, costs ${titleDef.cost} gold`;
               return (
                 <Pressable
                   key={titleDef.id}
                   onPress={() => handleTitlePress(titleDef.id)}
-                  disabled={!owned && !affordable}
+                  disabled={locked}
+                  accessibilityRole="button"
+                  accessibilityLabel={accessibilityLabel}
+                  accessibilityState={{ selected: equipped, disabled: locked }}
                   style={[
                     styles.titleChip,
                     equipped && styles.titleChipEquipped,
-                    !owned && !affordable && styles.titleChipDisabled,
+                    locked && styles.titleChipDisabled,
                   ]}
                 >
                   <Text style={[styles.titleLabel, equipped && styles.titleLabelEquipped]}>

@@ -52,6 +52,9 @@ export function Button({ label, onPress, variant = 'primary', disabled, style }:
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ disabled: Boolean(disabled) }}
         style={[styles.ghost, animatedStyle, disabled && styles.disabled, style]}
       >
         <Text style={styles.ghostLabel}>{label}</Text>
@@ -65,6 +68,9 @@ export function Button({ label, onPress, variant = 'primary', disabled, style }:
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: Boolean(disabled) }}
       style={[animatedStyle, disabled && styles.disabled, style]}
     >
       <LinearGradient
