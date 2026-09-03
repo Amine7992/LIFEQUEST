@@ -53,6 +53,7 @@ interface QuestState {
   editQuest: (id: string, input: NewQuestInput) => void;
   archiveQuest: (id: string) => void;
   restoreQuest: (id: string) => void;
+  deleteQuest: (id: string) => void;
 }
 
 export const useQuestStore = create<QuestState>()(
@@ -89,6 +90,9 @@ export const useQuestStore = create<QuestState>()(
         set((state) => ({
           quests: state.quests.map((q) => (q.id === id ? { ...q, archived: false } : q)),
         }));
+      },
+      deleteQuest: (id) => {
+        set((state) => ({ quests: state.quests.filter((q) => q.id !== id) }));
       },
       completeQuest: (id) => {
         const quest = get().quests.find((q) => q.id === id);

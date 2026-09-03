@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -22,8 +22,15 @@ import type { Quest, QuestCategory } from '@/models';
 type CategoryFilter = QuestCategory | 'all';
 
 export default function QuestsScreen() {
-  const { quests, isCompletedToday, completeQuest, archiveQuest, restoreQuest, hasHydrated } =
-    useQuestStore();
+  const {
+    quests,
+    isCompletedToday,
+    completeQuest,
+    archiveQuest,
+    restoreQuest,
+    deleteQuest,
+    hasHydrated,
+  } = useQuestStore();
   const [view, setView] = useState<'active' | 'archived'>('active');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
 
@@ -49,6 +56,18 @@ export default function QuestsScreen() {
     if (result.leveledUp || result.unlocked.length > 0) {
       haptics.levelUp();
     }
+  };
+
+  const handleDelete = (quest: Quest) => {
+    haptics.warning();
+    Alert.alert('Delete quest?', `"${quest.title}" will be permanently deleted. This can't be undone.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => deleteQuest(quest.id),
+      },
+    ]);
   };
 
   return (
@@ -139,32 +158,43 @@ export default function QuestsScreen() {
                     ) : null}
                   </View>
                 </View>
-                {archived ? null : (
-                  <View style={styles.rowActions}>
+                <View style={styles.rowActions}>
+                  {archived ? (
                     <Pressable
                       hitSlop={8}
                       accessibilityRole="button"
-                      accessibilityLabel={`Edit ${item.title}`}
-                      onPress={() => {
-                        haptics.select();
-                        router.push({ pathname: '/quest/new', params: { id: item.id } });
-                      }}
+                      accessibilityLabel={`Permanently delete ${item.title}`}
+                      onPress={() => handleDelete(item)}
                     >
-                      <Ionicons name="pencil-outline" size={18} color={colors.textTertiary} />
+                      <Ionicons name="trash-outline" size={18} color={colors.danger} />
                     </Pressable>
-                    <Pressable
-                      hitSlop={8}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Archive ${item.title}`}
-                      onPress={() => {
-                        haptics.select();
-                        archiveQuest(item.id);
-                      }}
-                    >
-                      <Ionicons name="close-circle-outline" size={20} color={colors.textTertiary} />
-                    </Pressable>
-                  </View>
-                )}
+                  ) : (
+                    <>
+                      <Pressable
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Edit ${item.title}`}
+                        onPress={() => {
+                          haptics.select();
+                          router.push({ pathname: '/quest/new', params: { id: item.id } });
+                        }}
+                      >
+                        <Ionicons name="pencil-outline" size={18} color={colors.textTertiary} />
+                      </Pressable>
+                      <Pressable
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Archive ${item.title}`}
+                        onPress={() => {
+                          haptics.select();
+                          archiveQuest(item.id);
+                        }}
+                      >
+                        <Ionicons name="close-circle-outline" size={20} color={colors.textTertiary} />
+                      </Pressable>
+                    </>
+                  )}
+                </View>
               </View>
               <View style={styles.footerRow}>
                 <Text style={styles.reward}>

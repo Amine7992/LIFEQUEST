@@ -72,6 +72,23 @@ describe('useQuestStore', () => {
       useQuestStore.getState().restoreQuest(id);
       expect(useQuestStore.getState().quests[0].archived).toBe(false);
     });
+
+    it('permanently deletes a quest', () => {
+      useQuestStore.getState().addQuest(RUN_5K);
+      const id = useQuestStore.getState().quests[0].id;
+
+      useQuestStore.getState().deleteQuest(id);
+
+      expect(useQuestStore.getState().quests).toHaveLength(0);
+    });
+
+    it('deleting an unknown id is a harmless no-op', () => {
+      useQuestStore.getState().addQuest(RUN_5K);
+
+      useQuestStore.getState().deleteQuest('does-not-exist');
+
+      expect(useQuestStore.getState().quests).toHaveLength(1);
+    });
   });
 
   describe('completeQuest', () => {
