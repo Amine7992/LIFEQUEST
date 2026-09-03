@@ -100,7 +100,8 @@ export const useQuestStore = create<QuestState>()(
       },
       completeQuest: (id) => {
         const quest = get().quests.find((q) => q.id === id);
-        if (!quest) return { awarded: false, xp: 0, gold: 0, streak: 0, unlocked: [], leveledUp: false };
+        if (!quest)
+          return { awarded: false, xp: 0, gold: 0, streak: 0, unlocked: [], leveledUp: false };
 
         const now = new Date();
         const { streak, alreadyCompletedToday } = computeNextStreak(

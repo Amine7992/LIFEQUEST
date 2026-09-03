@@ -32,7 +32,9 @@ export default function NewQuestScreen() {
 
   const [title, setTitle] = useState(existingQuest?.title ?? '');
   const [description, setDescription] = useState(existingQuest?.description ?? '');
-  const [category, setCategory] = useState<QuestCategory>(existingQuest?.category ?? 'productivity');
+  const [category, setCategory] = useState<QuestCategory>(
+    existingQuest?.category ?? 'productivity'
+  );
   const [frequency, setFrequency] = useState<QuestFrequency>(existingQuest?.frequency ?? 'daily');
   const [difficulty, setDifficulty] = useState<Difficulty>(existingQuest?.difficulty ?? 'easy');
 

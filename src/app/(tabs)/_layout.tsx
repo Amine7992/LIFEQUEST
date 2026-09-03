@@ -29,18 +29,14 @@ export default function TabsLayout() {
         name="quests"
         options={{
           title: 'Quests',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="flag" color={color} size={size} />
-          ),
+          tabBarIcon: ({ color, size }) => <Ionicons name="flag" color={color} size={size} />,
         }}
       />
       <Tabs.Screen
         name="hero"
         options={{
           title: 'Hero',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="body" color={color} size={size} />
-          ),
+          tabBarIcon: ({ color, size }) => <Ionicons name="body" color={color} size={size} />,
         }}
       />
       <Tabs.Screen
@@ -56,9 +52,7 @@ export default function TabsLayout() {
         name="nova"
         options={{
           title: 'Nova',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="sparkles" color={color} size={size} />
-          ),
+          tabBarIcon: ({ color, size }) => <Ionicons name="sparkles" color={color} size={size} />,
         }}
       />
     </Tabs>

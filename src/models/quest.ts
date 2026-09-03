@@ -1,11 +1,6 @@
 import type { Difficulty } from '@/constants/difficulty';
 
-export type QuestCategory =
-  | 'productivity'
-  | 'fitness'
-  | 'learning'
-  | 'mindfulness'
-  | 'creativity';
+export type QuestCategory = 'productivity' | 'fitness' | 'learning' | 'mindfulness' | 'creativity';
 
 export type QuestFrequency = 'daily' | 'weekly' | 'oneTime';
 

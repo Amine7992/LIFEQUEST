@@ -128,22 +128,14 @@ export default function ProgressScreen() {
                 </View>
                 <View style={styles.achievementBody}>
                   <Text
-                    style={[
-                      styles.achievementTitle,
-                      !unlocked && styles.achievementTitleLocked,
-                    ]}
+                    style={[styles.achievementTitle, !unlocked && styles.achievementTitleLocked]}
                   >
                     {achievement.title}
                   </Text>
                   <Text style={styles.achievementDescription}>{achievement.description}</Text>
                   {!unlocked ? (
                     <View style={styles.achievementTrack}>
-                      <View
-                        style={[
-                          styles.achievementFill,
-                          { width: `${ratio * 100}%` },
-                        ]}
-                      />
+                      <View style={[styles.achievementFill, { width: `${ratio * 100}%` }]} />
                     </View>
                   ) : null}
                 </View>

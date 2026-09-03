@@ -10,7 +10,15 @@ jest.mock('@/services/haptics', () => ({
 }));
 
 function result(overrides: Partial<CompletionResult> = {}): CompletionResult {
-  return { awarded: true, xp: 10, gold: 1, streak: 1, unlocked: [], leveledUp: false, ...overrides };
+  return {
+    awarded: true,
+    xp: 10,
+    gold: 1,
+    streak: 1,
+    unlocked: [],
+    leveledUp: false,
+    ...overrides,
+  };
 }
 
 beforeEach(() => {
@@ -38,7 +46,9 @@ describe('playCompletionHaptics', () => {
 
   it('also plays levelUp when an achievement was unlocked', () => {
     playCompletionHaptics(
-      result({ unlocked: [{ id: 'x', title: 'X', description: '', icon: 'star', metric: 'gold', goal: 1 }] })
+      result({
+        unlocked: [{ id: 'x', title: 'X', description: '', icon: 'star', metric: 'gold', goal: 1 }],
+      })
     );
     expect(haptics.levelUp).toHaveBeenCalledTimes(1);
   });

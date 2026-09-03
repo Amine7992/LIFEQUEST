@@ -20,7 +20,10 @@ import {
 } from '@expo-google-fonts/rajdhani';
 import { colors } from '@/theme';
 import { useSettingsStore } from '@/store/settingsStore';
-import { addNotificationResponseListener, wasLaunchedByNotification } from '@/services/notifications';
+import {
+  addNotificationResponseListener,
+  wasLaunchedByNotification,
+} from '@/services/notifications';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -40,7 +43,8 @@ export default function RootLayout() {
   });
 
   // A failed font load must not block app startup forever — fall back to system fonts.
-  const fontsReady = (orbitronLoaded || Boolean(orbitronError)) && (rajdhaniLoaded || Boolean(rajdhaniError));
+  const fontsReady =
+    (orbitronLoaded || Boolean(orbitronError)) && (rajdhaniLoaded || Boolean(rajdhaniError));
 
   useEffect(() => {
     if (fontsReady) {
@@ -55,7 +59,10 @@ export default function RootLayout() {
     // to load — syncing against still-default in-memory state could schedule a
     // reminder that doesn't match what the user actually saved.
     if (!fontsReady || !settingsHydrated) return;
-    useSettingsStore.getState().syncReminder().catch(() => {});
+    useSettingsStore
+      .getState()
+      .syncReminder()
+      .catch(() => {});
   }, [fontsReady, settingsHydrated]);
 
   useEffect(() => {

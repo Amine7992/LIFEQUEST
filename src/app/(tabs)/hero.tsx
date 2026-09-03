@@ -109,7 +109,10 @@ export default function HeroScreen() {
         />
 
         <GlassCard glow="primary" padding={0} style={styles.avatarCard}>
-          <LinearGradient colors={gradients.hero as unknown as [string, string]} style={styles.avatarGradient}>
+          <LinearGradient
+            colors={gradients.hero as unknown as [string, string]}
+            style={styles.avatarGradient}
+          >
             <View style={styles.avatarCircle}>
               <Ionicons name="body" size={56} color={colors.secondary} />
             </View>

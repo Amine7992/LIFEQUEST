@@ -74,7 +74,12 @@ describe('getNovaSuggestions', () => {
 
   it('skips an achievement suggestion once it is already unlocked', () => {
     const stats: Record<AchievementMetric, number> = { ...ZERO_STATS, streak: 2 };
-    const suggestions = getNovaSuggestions([], { 'on-a-roll': '2026-01-01T00:00:00.000Z' }, stats, REFERENCE);
+    const suggestions = getNovaSuggestions(
+      [],
+      { 'on-a-roll': '2026-01-01T00:00:00.000Z' },
+      stats,
+      REFERENCE
+    );
     expect(suggestions.some((s) => s.id === 'achievement-on-a-roll')).toBe(false);
   });
 

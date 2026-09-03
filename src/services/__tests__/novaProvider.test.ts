@@ -21,7 +21,11 @@ describe('localNovaProvider', () => {
 
   it('never rejects for an empty context', async () => {
     await expect(
-      localNovaProvider.getSuggestions({ quests: [], unlockedAchievementIds: {}, stats: ZERO_STATS })
+      localNovaProvider.getSuggestions({
+        quests: [],
+        unlockedAchievementIds: {},
+        stats: ZERO_STATS,
+      })
     ).resolves.toBeDefined();
   });
 });

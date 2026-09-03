@@ -11,7 +11,11 @@ interface StatPillProps {
 
 export function StatPill({ icon, value, color = colors.gold, accessibilityLabel }: StatPillProps) {
   return (
-    <View style={styles.wrapper} accessible accessibilityLabel={accessibilityLabel ?? String(value)}>
+    <View
+      style={styles.wrapper}
+      accessible
+      accessibilityLabel={accessibilityLabel ?? String(value)}
+    >
       <Ionicons name={icon} size={16} color={color} />
       <Text style={styles.value}>{value}</Text>
     </View>

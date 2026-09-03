@@ -7,8 +7,7 @@ jest.mock('@/services/notifications', () => ({
   cancelReminder: (...args: unknown[]) => mockCancelReminder(...args),
   getNotificationPermissionStatus: (...args: unknown[]) =>
     mockGetNotificationPermissionStatus(...args),
-  requestNotificationPermission: (...args: unknown[]) =>
-    mockRequestNotificationPermission(...args),
+  requestNotificationPermission: (...args: unknown[]) => mockRequestNotificationPermission(...args),
   scheduleDailyReminder: (...args: unknown[]) => mockScheduleDailyReminder(...args),
 }));
 

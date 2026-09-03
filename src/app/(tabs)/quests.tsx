@@ -80,7 +80,9 @@ export default function QuestsScreen() {
             <View style={styles.viewToggle}>
               <Chip label="Active" selected={view === 'active'} onPress={() => setView('active')} />
               <Chip
-                label={archivedQuests.length > 0 ? `Archived (${archivedQuests.length})` : 'Archived'}
+                label={
+                  archivedQuests.length > 0 ? `Archived (${archivedQuests.length})` : 'Archived'
+                }
                 selected={view === 'archived'}
                 onPress={() => setView('archived')}
               />
@@ -130,7 +132,10 @@ export default function QuestsScreen() {
           const meta = CATEGORY_META[item.category];
           const archived = view === 'archived';
           return (
-            <GlassCard glow={!archived && done ? 'primary' : 'none'} style={archived && styles.archivedCard}>
+            <GlassCard
+              glow={!archived && done ? 'primary' : 'none'}
+              style={archived && styles.archivedCard}
+            >
               <View style={styles.row}>
                 <View style={[styles.icon, { backgroundColor: meta.color + '22' }]}>
                   <Ionicons name={meta.icon} size={20} color={meta.color} />
@@ -183,7 +188,11 @@ export default function QuestsScreen() {
                           archiveQuest(item.id);
                         }}
                       >
-                        <Ionicons name="close-circle-outline" size={20} color={colors.textTertiary} />
+                        <Ionicons
+                          name="close-circle-outline"
+                          size={20}
+                          color={colors.textTertiary}
+                        />
                       </Pressable>
                     </>
                   )}
