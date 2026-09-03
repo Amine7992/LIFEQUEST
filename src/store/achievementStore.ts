@@ -1,0 +1,50 @@
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { zustandAsyncStorage } from '@/services/storage';
+import { SEED_ACHIEVEMENTS } from '@/data/seedAchievements';
+import type { Achievement, AchievementMetric } from '@/models';
+
+export type AchievementStats = Record<AchievementMetric, number>;
+
+interface AchievementState {
+  unlockedAt: Record<string, string>;
+  hasHydrated: boolean;
+  setHasHydrated: (value: boolean) => void;
+  isUnlocked: (id: string) => boolean;
+  evaluate: (stats: AchievementStats) => Achievement[];
+}
+
+export const useAchievementStore = create<AchievementState>()(
+  persist(
+    (set, get) => ({
+      unlockedAt: {},
+      hasHydrated: false,
+      setHasHydrated: (value) => set({ hasHydrated: value }),
+      isUnlocked: (id) => Boolean(get().unlockedAt[id]),
+      evaluate: (stats) => {
+        const current = get().unlockedAt;
+        const additions: Record<string, string> = {};
+        const newlyUnlocked: Achievement[] = [];
+
+        for (const achievement of SEED_ACHIEVEMENTS) {
+          if (current[achievement.id]) continue;
+          if (stats[achievement.metric] >= achievement.goal) {
+            additions[achievement.id] = new Date().toISOString();
+            newlyUnlocked.push(achievement);
+          }
+        }
+
+        if (newlyUnlocked.length > 0) {
+          set({ unlockedAt: { ...current, ...additions } });
+        }
+
+        return newlyUnlocked;
+      },
+    }),
+    {
+      name: 'lifequest.achievements',
+      storage: createJSONStorage(() => zustandAsyncStorage),
+      onRehydrateStorage: () => (state) => state?.setHasHydrated(true),
+    }
+  )
+);

@@ -4,14 +4,17 @@ import { zustandAsyncStorage } from '@/services/storage';
 import { SEED_QUESTS } from '@/data/seedQuests';
 import { computeNextStreak } from '@/utils/streak';
 import { generateId } from '@/utils/id';
-import type { Quest, QuestCategory, QuestFrequency } from '@/models';
+import { getLevelProgress } from '@/utils/xp';
+import type { Achievement, Quest, QuestCategory, QuestFrequency } from '@/models';
 import { useHeroStore } from './heroStore';
+import { useAchievementStore } from './achievementStore';
 
 export interface CompletionResult {
   awarded: boolean;
   xp: number;
   gold: number;
   streak: number;
+  unlocked: Achievement[];
 }
 
 export interface NewQuestInput {
@@ -59,7 +62,7 @@ export const useQuestStore = create<QuestState>()(
       },
       completeQuest: (id) => {
         const quest = get().quests.find((q) => q.id === id);
-        if (!quest) return { awarded: false, xp: 0, gold: 0, streak: 0 };
+        if (!quest) return { awarded: false, xp: 0, gold: 0, streak: 0, unlocked: [] };
 
         const now = new Date();
         const { streak, alreadyCompletedToday } = computeNextStreak(
@@ -69,7 +72,7 @@ export const useQuestStore = create<QuestState>()(
         );
 
         if (alreadyCompletedToday) {
-          return { awarded: false, xp: 0, gold: 0, streak };
+          return { awarded: false, xp: 0, gold: 0, streak, unlocked: [] };
         }
 
         set((state) => ({
@@ -80,8 +83,24 @@ export const useQuestStore = create<QuestState>()(
 
         useHeroStore.getState().addXp(quest.xpReward);
         useHeroStore.getState().addGold(quest.goldReward);
+        useHeroStore.getState().incrementCompletions();
 
-        return { awarded: true, xp: quest.xpReward, gold: quest.goldReward, streak };
+        const updatedQuests = get().quests;
+        const bestStreak = updatedQuests.reduce((max, q) => Math.max(max, q.streak), 0);
+        const categoriesCompleted = new Set(
+          updatedQuests.filter((q) => q.lastCompletedAt !== null).map((q) => q.category)
+        ).size;
+        const hero = useHeroStore.getState();
+
+        const unlocked = useAchievementStore.getState().evaluate({
+          completions: hero.totalCompletions,
+          streak: bestStreak,
+          level: getLevelProgress(hero.totalXp).level,
+          gold: hero.gold,
+          categories: categoriesCompleted,
+        });
+
+        return { awarded: true, xp: quest.xpReward, gold: quest.goldReward, streak, unlocked };
       },
     }),
     {

@@ -1,17 +1,21 @@
+import { Ionicons } from '@expo/vector-icons';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { GlassCard, LoadingState, ScreenBackground, ScreenHeader } from '@/components/ui';
 import { colors, radii, spacing, typography } from '@/theme';
 import { useHeroStore } from '@/store/heroStore';
 import { useQuestStore } from '@/store/questStore';
+import { useAchievementStore } from '@/store/achievementStore';
 import { getLevelProgress } from '@/utils/xp';
 import { CATEGORY_META } from '@/constants/categories';
+import { SEED_ACHIEVEMENTS } from '@/data/seedAchievements';
 import type { QuestCategory } from '@/models';
 
 export default function ProgressScreen() {
   const hero = useHeroStore();
   const { quests: allQuests, hasHydrated: questsHydrated } = useQuestStore();
+  const { unlockedAt, hasHydrated: achievementsHydrated } = useAchievementStore();
 
-  if (!hero.hasHydrated || !questsHydrated) {
+  if (!hero.hasHydrated || !questsHydrated || !achievementsHydrated) {
     return (
       <ScreenBackground>
         <LoadingState />
@@ -22,6 +26,18 @@ export default function ProgressScreen() {
   const quests = allQuests.filter((q) => !q.archived);
   const progress = getLevelProgress(hero.totalXp);
   const questsCompleted = quests.filter((q) => q.lastCompletedAt !== null).length;
+  const bestStreak = quests.reduce((max, q) => Math.max(max, q.streak), 0);
+  const categoriesCompleted = new Set(
+    quests.filter((q) => q.lastCompletedAt !== null).map((q) => q.category)
+  ).size;
+
+  const achievementStats = {
+    completions: hero.totalCompletions,
+    streak: bestStreak,
+    level: progress.level,
+    gold: hero.gold,
+    categories: categoriesCompleted,
+  };
 
   const categoryCounts = quests.reduce<Record<string, number>>((acc, quest) => {
     acc[quest.category] = (acc[quest.category] ?? 0) + 1;
@@ -70,6 +86,52 @@ export default function ProgressScreen() {
                   />
                 </View>
                 <Text style={styles.barCount}>{count}</Text>
+              </View>
+            );
+          })}
+        </GlassCard>
+
+        <GlassCard style={styles.section}>
+          <Text style={styles.sectionTitle}>Achievements</Text>
+          {SEED_ACHIEVEMENTS.map((achievement) => {
+            const unlocked = Boolean(unlockedAt[achievement.id]);
+            const value = achievementStats[achievement.metric];
+            const ratio = Math.min(1, value / achievement.goal);
+            return (
+              <View key={achievement.id} style={styles.achievementRow}>
+                <View
+                  style={[
+                    styles.achievementIcon,
+                    { backgroundColor: unlocked ? colors.gold + '22' : colors.glass },
+                  ]}
+                >
+                  <Ionicons
+                    name={achievement.icon}
+                    size={18}
+                    color={unlocked ? colors.gold : colors.textTertiary}
+                  />
+                </View>
+                <View style={styles.achievementBody}>
+                  <Text
+                    style={[
+                      styles.achievementTitle,
+                      !unlocked && styles.achievementTitleLocked,
+                    ]}
+                  >
+                    {achievement.title}
+                  </Text>
+                  <Text style={styles.achievementDescription}>{achievement.description}</Text>
+                  {!unlocked ? (
+                    <View style={styles.achievementTrack}>
+                      <View
+                        style={[
+                          styles.achievementFill,
+                          { width: `${ratio * 100}%` },
+                        ]}
+                      />
+                    </View>
+                  ) : null}
+                </View>
               </View>
             );
           })}
@@ -134,5 +196,44 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     width: 20,
     textAlign: 'right',
+  },
+  achievementRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    alignItems: 'flex-start',
+  },
+  achievementIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: radii.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  achievementBody: {
+    flex: 1,
+    gap: 2,
+  },
+  achievementTitle: {
+    ...typography.bodyRegular,
+    color: colors.textPrimary,
+  },
+  achievementTitleLocked: {
+    color: colors.textSecondary,
+  },
+  achievementDescription: {
+    ...typography.tiny,
+    color: colors.textTertiary,
+  },
+  achievementTrack: {
+    marginTop: 4,
+    height: 4,
+    borderRadius: radii.full,
+    backgroundColor: colors.glass,
+    overflow: 'hidden',
+  },
+  achievementFill: {
+    height: '100%',
+    borderRadius: radii.full,
+    backgroundColor: colors.gold,
   },
 });

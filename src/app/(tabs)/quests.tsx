@@ -35,6 +35,9 @@ export default function QuestsScreen() {
     if (result.awarded) {
       haptics.success();
     }
+    if (result.unlocked.length > 0) {
+      haptics.levelUp();
+    }
   };
 
   return (
