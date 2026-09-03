@@ -1,0 +1,146 @@
+import { useQuestStore } from '../questStore';
+import { useHeroStore } from '../heroStore';
+import { useAchievementStore } from '../achievementStore';
+import type { NewQuestInput } from '../questStore';
+
+const RUN_5K: NewQuestInput = {
+  title: 'Run 5k',
+  category: 'fitness',
+  frequency: 'daily',
+  xpReward: 30,
+  goldReward: 5,
+};
+
+function resetStores() {
+  useQuestStore.setState({ quests: [] });
+  useHeroStore.setState({
+    name: 'Adventurer',
+    title: 'Novice',
+    totalXp: 0,
+    gold: 0,
+    totalCompletions: 0,
+    unlockedTitleIds: ['novice'],
+  });
+  useAchievementStore.setState({ unlockedAt: {} });
+}
+
+describe('useQuestStore', () => {
+  beforeEach(resetStores);
+
+  describe('addQuest / editQuest / archiveQuest / restoreQuest', () => {
+    it('adds a new quest with sane defaults', () => {
+      useQuestStore.getState().addQuest(RUN_5K);
+      const quests = useQuestStore.getState().quests;
+      expect(quests).toHaveLength(1);
+      expect(quests[0]).toMatchObject({
+        title: 'Run 5k',
+        streak: 0,
+        lastCompletedAt: null,
+        archived: false,
+      });
+    });
+
+    it('edits a quest in place without touching its progress fields', () => {
+      useQuestStore.getState().addQuest(RUN_5K);
+      const id = useQuestStore.getState().quests[0].id;
+      useQuestStore.getState().completeQuest(id);
+
+      useQuestStore.getState().editQuest(id, {
+        title: 'Run 10k',
+        category: 'fitness',
+        frequency: 'daily',
+        xpReward: 50,
+        goldReward: 8,
+      });
+
+      const quest = useQuestStore.getState().quests.find((q) => q.id === id);
+      expect(quest?.title).toBe('Run 10k');
+      expect(quest?.xpReward).toBe(50);
+      expect(quest?.streak).toBe(1);
+      expect(quest?.lastCompletedAt).not.toBeNull();
+    });
+
+    it('archives and restores a quest', () => {
+      useQuestStore.getState().addQuest(RUN_5K);
+      const id = useQuestStore.getState().quests[0].id;
+
+      useQuestStore.getState().archiveQuest(id);
+      expect(useQuestStore.getState().quests[0].archived).toBe(true);
+
+      useQuestStore.getState().restoreQuest(id);
+      expect(useQuestStore.getState().quests[0].archived).toBe(false);
+    });
+  });
+
+  describe('completeQuest', () => {
+    it('awards XP and gold, and increments hero completions', () => {
+      useQuestStore.getState().addQuest(RUN_5K);
+      const id = useQuestStore.getState().quests[0].id;
+
+      const result = useQuestStore.getState().completeQuest(id);
+
+      expect(result.awarded).toBe(true);
+      expect(result.xp).toBe(30);
+      expect(result.gold).toBe(5);
+      expect(useHeroStore.getState().totalXp).toBe(30);
+      expect(useHeroStore.getState().gold).toBe(5);
+      expect(useHeroStore.getState().totalCompletions).toBe(1);
+    });
+
+    it('blocks completing a daily quest twice on the same day', () => {
+      useQuestStore.getState().addQuest(RUN_5K);
+      const id = useQuestStore.getState().quests[0].id;
+
+      useQuestStore.getState().completeQuest(id);
+      const second = useQuestStore.getState().completeQuest(id);
+
+      expect(second.awarded).toBe(false);
+      expect(useHeroStore.getState().totalXp).toBe(30);
+      expect(useHeroStore.getState().totalCompletions).toBe(1);
+    });
+
+    it('returns a no-op result for an unknown quest id', () => {
+      const result = useQuestStore.getState().completeQuest('does-not-exist');
+      expect(result).toEqual({ awarded: false, xp: 0, gold: 0, streak: 0, unlocked: [] });
+    });
+
+    it('reports newly unlocked achievements on completion', () => {
+      useQuestStore.getState().addQuest(RUN_5K);
+      const id = useQuestStore.getState().quests[0].id;
+
+      const result = useQuestStore.getState().completeQuest(id);
+
+      expect(result.unlocked.map((a) => a.id)).toEqual(['first-steps']);
+      expect(useAchievementStore.getState().isUnlocked('first-steps')).toBe(true);
+    });
+
+    it('does not report an already-unlocked achievement again on a later completion', () => {
+      useQuestStore.getState().addQuest({ ...RUN_5K, frequency: 'weekly' });
+      const id = useQuestStore.getState().quests[0].id;
+
+      useQuestStore.getState().completeQuest(id);
+
+      const twoWeeksAgo = new Date();
+      twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14);
+      useQuestStore.setState((state) => ({
+        quests: state.quests.map((q) => ({ ...q, lastCompletedAt: twoWeeksAgo.toISOString() })),
+      }));
+
+      const second = useQuestStore.getState().completeQuest(id);
+      expect(second.awarded).toBe(true);
+      expect(second.unlocked).toEqual([]);
+    });
+  });
+
+  describe('isCompletedToday', () => {
+    it('respects quest frequency when checking completion status', () => {
+      useQuestStore.getState().addQuest({ ...RUN_5K, frequency: 'weekly' });
+      const quest = useQuestStore.getState().quests[0];
+      expect(useQuestStore.getState().isCompletedToday(quest)).toBe(false);
+
+      useQuestStore.getState().completeQuest(quest.id);
+      const updated = useQuestStore.getState().quests[0];
+      expect(useQuestStore.getState().isCompletedToday(updated)).toBe(true);
+    });
+  });
+});
