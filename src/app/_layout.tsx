@@ -48,10 +48,15 @@ export default function RootLayout() {
     }
   }, [fontsReady]);
 
+  const settingsHydrated = useSettingsStore((state) => state.hasHydrated);
+
   useEffect(() => {
-    if (!fontsReady) return;
+    // Wait for settingsStore's real persisted values (reminder time, enabled/disabled)
+    // to load — syncing against still-default in-memory state could schedule a
+    // reminder that doesn't match what the user actually saved.
+    if (!fontsReady || !settingsHydrated) return;
     useSettingsStore.getState().syncReminder().catch(() => {});
-  }, [fontsReady]);
+  }, [fontsReady, settingsHydrated]);
 
   useEffect(() => {
     if (!fontsReady) return;
