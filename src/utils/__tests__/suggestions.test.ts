@@ -62,6 +62,16 @@ describe('getNovaSuggestions', () => {
     expect(suggestions[0].description).toContain('1 more');
   });
 
+  it('picks the achievement with the highest ratio when several are close to unlocking', () => {
+    const stats: Record<AchievementMetric, number> = {
+      ...ZERO_STATS,
+      streak: 2, // on-a-roll: 2/3 ≈ 0.667
+      completions: 20, // quest-regular: 20/25 = 0.8 — higher, should win
+    };
+    const suggestions = getNovaSuggestions([], {}, stats, REFERENCE);
+    expect(suggestions[0]).toMatchObject({ id: 'achievement-quest-regular' });
+  });
+
   it('skips an achievement suggestion once it is already unlocked', () => {
     const stats: Record<AchievementMetric, number> = { ...ZERO_STATS, streak: 2 };
     const suggestions = getNovaSuggestions([], { 'on-a-roll': '2026-01-01T00:00:00.000Z' }, stats, REFERENCE);
@@ -80,6 +90,21 @@ describe('getNovaSuggestions', () => {
     );
     const suggestions = getNovaSuggestions(quests, {}, ZERO_STATS, REFERENCE);
     expect(suggestions.some((s) => s.id === 'category-mindfulness')).toBe(true);
+  });
+
+  it('does not suggest an empty category once every category has an active quest', () => {
+    const quests = (
+      ['productivity', 'fitness', 'learning', 'mindfulness', 'creativity'] as const
+    ).map((category) =>
+      makeQuest({
+        id: `q-${category}`,
+        category,
+        streak: 1,
+        lastCompletedAt: REFERENCE.toISOString(),
+      })
+    );
+    const suggestions = getNovaSuggestions(quests, {}, ZERO_STATS, REFERENCE);
+    expect(suggestions.some((s) => s.id.startsWith('category-'))).toBe(false);
   });
 
   it('nudges the user when no quest has been completed today', () => {

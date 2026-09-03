@@ -114,6 +114,20 @@ describe('reminder mutations are serialized', () => {
     expect(mockCancelReminder).toHaveBeenNthCalledWith(2, 'notif-A');
     expect(useSettingsStore.getState().reminderNotificationId).toBe('notif-B');
   });
+
+  it('does not jam the queue if one queued operation fails', async () => {
+    useSettingsStore.setState({ permissionStatus: 'granted', reminderNotificationId: null });
+    mockScheduleDailyReminder
+      .mockRejectedValueOnce(new Error('scheduling failed'))
+      .mockResolvedValueOnce('notif-B');
+
+    const first = useSettingsStore.getState().setReminderTime(8, 0);
+    const second = useSettingsStore.getState().setReminderTime(19, 0);
+
+    await expect(first).rejects.toThrow('scheduling failed');
+    await expect(second).resolves.toBeUndefined();
+    expect(useSettingsStore.getState().reminderNotificationId).toBe('notif-B');
+  });
 });
 
 describe('syncReminder', () => {
