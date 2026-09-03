@@ -26,20 +26,21 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
-  const [orbitronLoaded] = useOrbitron({
+  const [orbitronLoaded, orbitronError] = useOrbitron({
     Orbitron_500Medium,
     Orbitron_600SemiBold,
     Orbitron_700Bold,
     Orbitron_900Black,
   });
-  const [rajdhaniLoaded] = useRajdhani({
+  const [rajdhaniLoaded, rajdhaniError] = useRajdhani({
     Rajdhani_400Regular,
     Rajdhani_500Medium,
     Rajdhani_600SemiBold,
     Rajdhani_700Bold,
   });
 
-  const fontsReady = orbitronLoaded && rajdhaniLoaded;
+  // A failed font load must not block app startup forever — fall back to system fonts.
+  const fontsReady = (orbitronLoaded || Boolean(orbitronError)) && (rajdhaniLoaded || Boolean(rajdhaniError));
 
   useEffect(() => {
     if (fontsReady) {
