@@ -54,6 +54,7 @@ interface QuestState {
   archiveQuest: (id: string) => void;
   restoreQuest: (id: string) => void;
   deleteQuest: (id: string) => void;
+  resetQuests: () => void;
 }
 
 export const useQuestStore = create<QuestState>()(
@@ -93,6 +94,9 @@ export const useQuestStore = create<QuestState>()(
       },
       deleteQuest: (id) => {
         set((state) => ({ quests: state.quests.filter((q) => q.id !== id) }));
+      },
+      resetQuests: () => {
+        set({ quests: SEED_QUESTS.map((quest) => ({ ...quest })) });
       },
       completeQuest: (id) => {
         const quest = get().quests.find((q) => q.id === id);

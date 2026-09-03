@@ -89,6 +89,17 @@ describe('useQuestStore', () => {
 
       expect(useQuestStore.getState().quests).toHaveLength(1);
     });
+
+    it('resets quests back to the seed set', () => {
+      useQuestStore.getState().addQuest(RUN_5K);
+      expect(useQuestStore.getState().quests.length).toBeGreaterThan(0);
+
+      useQuestStore.getState().resetQuests();
+
+      const quests = useQuestStore.getState().quests;
+      expect(quests.every((q) => q.lastCompletedAt === null && q.streak === 0)).toBe(true);
+      expect(quests.some((q) => q.id === 'seed-hydrate')).toBe(true);
+    });
   });
 
   describe('completeQuest', () => {

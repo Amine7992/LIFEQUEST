@@ -46,4 +46,14 @@ describe('useAchievementStore', () => {
   it('reports isUnlocked as false for an achievement never evaluated as met', () => {
     expect(useAchievementStore.getState().isUnlocked('legendary')).toBe(false);
   });
+
+  it('clears all unlocked achievements on reset', () => {
+    useAchievementStore.getState().evaluate({ ...ZERO_STATS, completions: 1 });
+    expect(useAchievementStore.getState().isUnlocked('first-steps')).toBe(true);
+
+    useAchievementStore.getState().resetAchievements();
+
+    expect(useAchievementStore.getState().unlockedAt).toEqual({});
+    expect(useAchievementStore.getState().isUnlocked('first-steps')).toBe(false);
+  });
 });

@@ -57,6 +57,25 @@ describe('useHeroStore', () => {
     expect(useHeroStore.getState().name).toBe('Nova');
   });
 
+  it('resets the hero back to starting defaults', () => {
+    useHeroStore.getState().addXp(500);
+    useHeroStore.getState().addGold(200);
+    useHeroStore.getState().incrementCompletions();
+    useHeroStore.getState().setName('Nova');
+    useHeroStore.getState().unlockTitle('adventurer');
+
+    useHeroStore.getState().resetHero();
+
+    expect(useHeroStore.getState()).toMatchObject({
+      name: 'Adventurer',
+      title: 'Novice',
+      totalXp: 0,
+      gold: 0,
+      totalCompletions: 0,
+      unlockedTitleIds: ['novice'],
+    });
+  });
+
   describe('titles', () => {
     it('unlocks a title by spending gold, and fails when gold is short', () => {
       expect(useHeroStore.getState().unlockTitle('adventurer')).toBe(false);

@@ -12,6 +12,7 @@ interface AchievementState {
   setHasHydrated: (value: boolean) => void;
   isUnlocked: (id: string) => boolean;
   evaluate: (stats: AchievementStats) => Achievement[];
+  resetAchievements: () => void;
 }
 
 export const useAchievementStore = create<AchievementState>()(
@@ -40,6 +41,7 @@ export const useAchievementStore = create<AchievementState>()(
 
         return newlyUnlocked;
       },
+      resetAchievements: () => set({ unlockedAt: {} }),
     }),
     {
       name: 'lifequest.achievements',

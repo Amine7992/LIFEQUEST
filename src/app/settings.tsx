@@ -1,11 +1,14 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Chip, GlassCard, LoadingState, ScreenBackground } from '@/components/ui';
 import { colors, spacing, typography } from '@/theme';
 import { useSettingsStore } from '@/store/settingsStore';
+import { useHeroStore } from '@/store/heroStore';
+import { useQuestStore } from '@/store/questStore';
+import { useAchievementStore } from '@/store/achievementStore';
 import { haptics } from '@/services/haptics';
 
 const TIME_PRESETS = [
@@ -44,6 +47,26 @@ export default function SettingsScreen() {
   }
 
   const permissionDenied = remindersEnabled && permissionStatus === 'denied';
+
+  const handleResetProgress = () => {
+    haptics.warning();
+    Alert.alert(
+      'Reset all progress?',
+      'Your hero, quests, and achievements will be permanently reset to their starting state. This cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Reset',
+          style: 'destructive',
+          onPress: () => {
+            useHeroStore.getState().resetHero();
+            useQuestStore.getState().resetQuests();
+            useAchievementStore.getState().resetAchievements();
+          },
+        },
+      ]
+    );
+  };
 
   return (
     <ScreenBackground>
@@ -116,6 +139,16 @@ export default function SettingsScreen() {
             </View>
           </View>
         ) : null}
+      </GlassCard>
+
+      <GlassCard style={styles.section}>
+        <View style={styles.rowText}>
+          <Text style={styles.rowTitle}>Reset progress</Text>
+          <Text style={styles.rowSubtitle}>
+            Permanently reset your hero, quests, and achievements to a fresh start.
+          </Text>
+        </View>
+        <Button label="Reset all progress" variant="danger" onPress={handleResetProgress} />
       </GlassCard>
     </ScreenBackground>
   );

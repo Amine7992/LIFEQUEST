@@ -3,6 +3,15 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { zustandAsyncStorage } from '@/services/storage';
 import { SEED_TITLES } from '@/data/seedTitles';
 
+const HERO_DEFAULTS = {
+  name: 'Adventurer',
+  title: 'Novice',
+  totalXp: 0,
+  gold: 0,
+  totalCompletions: 0,
+  unlockedTitleIds: ['novice'],
+};
+
 interface HeroState {
   name: string;
   title: string;
@@ -19,17 +28,13 @@ interface HeroState {
   incrementCompletions: () => void;
   unlockTitle: (id: string) => boolean;
   equipTitle: (id: string) => void;
+  resetHero: () => void;
 }
 
 export const useHeroStore = create<HeroState>()(
   persist(
     (set, get) => ({
-      name: 'Adventurer',
-      title: 'Novice',
-      totalXp: 0,
-      gold: 0,
-      totalCompletions: 0,
-      unlockedTitleIds: ['novice'],
+      ...HERO_DEFAULTS,
       hasHydrated: false,
       setHasHydrated: (value) => set({ hasHydrated: value }),
       addXp: (amount) => set((state) => ({ totalXp: Math.max(0, state.totalXp + amount) })),
@@ -56,6 +61,7 @@ export const useHeroStore = create<HeroState>()(
         if (!titleDef) return;
         set({ title: titleDef.label });
       },
+      resetHero: () => set({ ...HERO_DEFAULTS }),
     }),
     {
       name: 'lifequest.hero',
