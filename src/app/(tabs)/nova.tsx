@@ -12,6 +12,7 @@ import type { Suggestion } from '@/utils/suggestions';
 import { activeNovaProvider } from '@/services/novaProvider';
 import { haptics } from '@/services/haptics';
 import { useAppReady } from '@/hooks/useAppReady';
+import { playCompletionHaptics } from '@/utils/questFeedback';
 
 interface SuggestionAction {
   label: string;
@@ -27,8 +28,7 @@ function getSuggestionAction(
     return {
       label: 'Complete now',
       onPress: () => {
-        const result = completeQuest(questId);
-        if (result.awarded) haptics.success();
+        playCompletionHaptics(completeQuest(questId));
       },
     };
   }

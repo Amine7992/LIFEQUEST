@@ -19,6 +19,7 @@ import { haptics } from '@/services/haptics';
 import { confirmAction } from '@/services/confirm';
 import { CATEGORY_META } from '@/constants/categories';
 import { useAppReady } from '@/hooks/useAppReady';
+import { playCompletionHaptics } from '@/utils/questFeedback';
 import type { Quest, QuestCategory } from '@/models';
 
 type CategoryFilter = QuestCategory | 'all';
@@ -49,13 +50,7 @@ export default function QuestsScreen() {
   );
 
   const handleComplete = (quest: Quest) => {
-    const result = completeQuest(quest.id);
-    if (result.awarded) {
-      haptics.success();
-    }
-    if (result.leveledUp || result.unlocked.length > 0) {
-      haptics.levelUp();
-    }
+    playCompletionHaptics(completeQuest(quest.id));
   };
 
   const handleDelete = async (quest: Quest) => {
