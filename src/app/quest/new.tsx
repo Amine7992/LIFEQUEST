@@ -133,7 +133,7 @@ export default function NewQuestScreen() {
               {(Object.keys(DIFFICULTY_META) as Difficulty[]).map((key) => (
                 <Chip
                   key={key}
-                  label={`${DIFFICULTY_META[key].label} · +${DIFFICULTY_META[key].xp} XP`}
+                  label={`${DIFFICULTY_META[key].label} · +${DIFFICULTY_META[key].xp} XP · +${DIFFICULTY_META[key].gold} gold`}
                   selected={difficulty === key}
                   onPress={() => setDifficulty(key)}
                 />
