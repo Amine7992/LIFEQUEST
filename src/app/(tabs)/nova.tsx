@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { GlassCard, LoadingState, ScreenBackground, ScreenHeader } from '@/components/ui';
@@ -6,23 +7,41 @@ import { useHeroStore } from '@/store/heroStore';
 import { useQuestStore } from '@/store/questStore';
 import { useAchievementStore } from '@/store/achievementStore';
 import { computeAchievementStats } from '@/utils/achievements';
-import { getNovaSuggestions } from '@/utils/suggestions';
+import type { Suggestion } from '@/utils/suggestions';
+import { activeNovaProvider } from '@/services/novaProvider';
 
 export default function NovaScreen() {
   const hero = useHeroStore();
   const { quests, hasHydrated: questsHydrated } = useQuestStore();
   const { unlockedAt, hasHydrated: achievementsHydrated } = useAchievementStore();
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
 
-  if (!hero.hasHydrated || !questsHydrated || !achievementsHydrated) {
+  const dataReady = hero.hasHydrated && questsHydrated && achievementsHydrated;
+
+  useEffect(() => {
+    if (!dataReady) return;
+    let cancelled = false;
+    const stats = computeAchievementStats(quests, hero);
+    activeNovaProvider
+      .getSuggestions({ quests, unlockedAchievementIds: unlockedAt, stats })
+      .then((result) => {
+        if (!cancelled) setSuggestions(result);
+      })
+      .catch(() => {
+        if (!cancelled) setSuggestions([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [dataReady, quests, unlockedAt, hero]);
+
+  if (!dataReady) {
     return (
       <ScreenBackground>
         <LoadingState />
       </ScreenBackground>
     );
   }
-
-  const stats = computeAchievementStats(quests, hero);
-  const suggestions = getNovaSuggestions(quests, unlockedAt, stats);
 
   return (
     <ScreenBackground>
