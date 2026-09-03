@@ -5,6 +5,7 @@ import { SEED_QUESTS } from '@/data/seedQuests';
 import { computeNextStreak } from '@/utils/streak';
 import { generateId } from '@/utils/id';
 import { computeAchievementStats } from '@/utils/achievements';
+import { getLevelProgress } from '@/utils/xp';
 import type { Difficulty } from '@/constants/difficulty';
 import type { Achievement, Quest, QuestCategory, QuestFrequency } from '@/models';
 import { useHeroStore } from './heroStore';
@@ -16,6 +17,7 @@ export interface CompletionResult {
   gold: number;
   streak: number;
   unlocked: Achievement[];
+  leveledUp: boolean;
 }
 
 export interface NewQuestInput {
@@ -77,7 +79,7 @@ export const useQuestStore = create<QuestState>()(
       },
       completeQuest: (id) => {
         const quest = get().quests.find((q) => q.id === id);
-        if (!quest) return { awarded: false, xp: 0, gold: 0, streak: 0, unlocked: [] };
+        if (!quest) return { awarded: false, xp: 0, gold: 0, streak: 0, unlocked: [], leveledUp: false };
 
         const now = new Date();
         const { streak, alreadyCompletedToday } = computeNextStreak(
@@ -88,8 +90,10 @@ export const useQuestStore = create<QuestState>()(
         );
 
         if (alreadyCompletedToday) {
-          return { awarded: false, xp: 0, gold: 0, streak, unlocked: [] };
+          return { awarded: false, xp: 0, gold: 0, streak, unlocked: [], leveledUp: false };
         }
+
+        const levelBefore = getLevelProgress(useHeroStore.getState().totalXp).level;
 
         set((state) => ({
           quests: state.quests.map((q) =>
@@ -101,10 +105,20 @@ export const useQuestStore = create<QuestState>()(
         useHeroStore.getState().addGold(quest.goldReward);
         useHeroStore.getState().incrementCompletions();
 
+        const levelAfter = getLevelProgress(useHeroStore.getState().totalXp).level;
+        const leveledUp = levelAfter > levelBefore;
+
         const stats = computeAchievementStats(get().quests, useHeroStore.getState());
         const unlocked = useAchievementStore.getState().evaluate(stats);
 
-        return { awarded: true, xp: quest.xpReward, gold: quest.goldReward, streak, unlocked };
+        return {
+          awarded: true,
+          xp: quest.xpReward,
+          gold: quest.goldReward,
+          streak,
+          unlocked,
+          leveledUp,
+        };
       },
     }),
     {

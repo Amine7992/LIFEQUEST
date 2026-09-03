@@ -103,7 +103,32 @@ describe('useQuestStore', () => {
 
     it('returns a no-op result for an unknown quest id', () => {
       const result = useQuestStore.getState().completeQuest('does-not-exist');
-      expect(result).toEqual({ awarded: false, xp: 0, gold: 0, streak: 0, unlocked: [] });
+      expect(result).toEqual({
+        awarded: false,
+        xp: 0,
+        gold: 0,
+        streak: 0,
+        unlocked: [],
+        leveledUp: false,
+      });
+    });
+
+    it('reports leveledUp when the awarded XP crosses a level threshold', () => {
+      useQuestStore.getState().addQuest({ ...RUN_5K, xpReward: 100 });
+      const id = useQuestStore.getState().quests[0].id;
+
+      const result = useQuestStore.getState().completeQuest(id);
+
+      expect(result.leveledUp).toBe(true);
+    });
+
+    it('does not report leveledUp when XP stays within the same level', () => {
+      useQuestStore.getState().addQuest({ ...RUN_5K, xpReward: 10 });
+      const id = useQuestStore.getState().quests[0].id;
+
+      const result = useQuestStore.getState().completeQuest(id);
+
+      expect(result.leveledUp).toBe(false);
     });
 
     it('reports newly unlocked achievements on completion', () => {
