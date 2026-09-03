@@ -15,6 +15,8 @@ import {
 } from '@/components/ui';
 import { colors, gradients, radii, spacing, typography } from '@/theme';
 import { useQuestStore } from '@/store/questStore';
+import { useHeroStore } from '@/store/heroStore';
+import { useAchievementStore } from '@/store/achievementStore';
 import { haptics } from '@/services/haptics';
 import { confirmAction } from '@/services/confirm';
 import { CATEGORY_META } from '@/constants/categories';
@@ -30,12 +32,18 @@ export default function QuestsScreen() {
     archiveQuest,
     restoreQuest,
     deleteQuest,
-    hasHydrated,
+    hasHydrated: questsHydrated,
   } = useQuestStore();
+  const heroHydrated = useHeroStore((state) => state.hasHydrated);
+  const achievementsHydrated = useAchievementStore((state) => state.hasHydrated);
   const [view, setView] = useState<'active' | 'archived'>('active');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
 
-  if (!hasHydrated) {
+  // completeQuest() mutates heroStore and achievementStore too, so all three must be
+  // hydrated first — otherwise a completion could apply on top of default (not yet
+  // loaded) hero/achievement state, which then gets silently overwritten once that
+  // store's real persisted data finishes loading.
+  if (!questsHydrated || !heroHydrated || !achievementsHydrated) {
     return (
       <ScreenBackground>
         <LoadingState />
