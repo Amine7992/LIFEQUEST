@@ -27,3 +27,6 @@ jobs:
 
       - name: Test
         run: npm test -- --ci
+
+      - name: Verify app bundles for every platform
+        run: npx expo export -p all
