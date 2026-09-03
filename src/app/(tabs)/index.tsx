@@ -19,7 +19,7 @@ import { CATEGORY_META } from '@/constants/categories';
 
 export default function WorldScreen() {
   const hero = useHeroStore();
-  const { quests, isCompletedToday, hasHydrated: questsHydrated } = useQuestStore();
+  const { quests: allQuests, isCompletedToday, hasHydrated: questsHydrated } = useQuestStore();
 
   if (!hero.hasHydrated || !questsHydrated) {
     return (
@@ -29,6 +29,7 @@ export default function WorldScreen() {
     );
   }
 
+  const quests = allQuests.filter((q) => !q.archived);
   const progress = getLevelProgress(hero.totalXp);
   const completedToday = quests.filter((q) => isCompletedToday(q)).length;
   const bestStreak = quests.reduce((max, q) => Math.max(max, q.streak), 0);

@@ -3,7 +3,8 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { zustandAsyncStorage } from '@/services/storage';
 import { SEED_QUESTS } from '@/data/seedQuests';
 import { computeNextStreak } from '@/utils/streak';
-import type { Quest } from '@/models';
+import { generateId } from '@/utils/id';
+import type { Quest, QuestCategory, QuestFrequency } from '@/models';
 import { useHeroStore } from './heroStore';
 
 export interface CompletionResult {
@@ -13,12 +14,23 @@ export interface CompletionResult {
   streak: number;
 }
 
+export interface NewQuestInput {
+  title: string;
+  description?: string;
+  category: QuestCategory;
+  frequency: QuestFrequency;
+  xpReward: number;
+  goldReward: number;
+}
+
 interface QuestState {
   quests: Quest[];
   hasHydrated: boolean;
   setHasHydrated: (value: boolean) => void;
   completeQuest: (id: string) => CompletionResult;
   isCompletedToday: (quest: Quest) => boolean;
+  addQuest: (input: NewQuestInput) => void;
+  archiveQuest: (id: string) => void;
 }
 
 export const useQuestStore = create<QuestState>()(
@@ -29,6 +41,22 @@ export const useQuestStore = create<QuestState>()(
       setHasHydrated: (value) => set({ hasHydrated: value }),
       isCompletedToday: (quest) =>
         computeNextStreak(quest.lastCompletedAt, quest.streak).alreadyCompletedToday,
+      addQuest: (input) => {
+        const quest: Quest = {
+          ...input,
+          id: generateId(),
+          streak: 0,
+          lastCompletedAt: null,
+          createdAt: new Date().toISOString(),
+          archived: false,
+        };
+        set((state) => ({ quests: [...state.quests, quest] }));
+      },
+      archiveQuest: (id) => {
+        set((state) => ({
+          quests: state.quests.map((q) => (q.id === id ? { ...q, archived: true } : q)),
+        }));
+      },
       completeQuest: (id) => {
         const quest = get().quests.find((q) => q.id === id);
         if (!quest) return { awarded: false, xp: 0, gold: 0, streak: 0 };

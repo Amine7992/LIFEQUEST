@@ -9,7 +9,7 @@ import type { QuestCategory } from '@/models';
 
 export default function ProgressScreen() {
   const hero = useHeroStore();
-  const { quests, hasHydrated: questsHydrated } = useQuestStore();
+  const { quests: allQuests, hasHydrated: questsHydrated } = useQuestStore();
 
   if (!hero.hasHydrated || !questsHydrated) {
     return (
@@ -19,6 +19,7 @@ export default function ProgressScreen() {
     );
   }
 
+  const quests = allQuests.filter((q) => !q.archived);
   const progress = getLevelProgress(hero.totalXp);
   const questsCompleted = quests.filter((q) => q.lastCompletedAt !== null).length;
 

@@ -57,7 +57,9 @@ export default function RootLayout() {
             headerShown: false,
             contentStyle: { backgroundColor: colors.background },
           }}
-        />
+        >
+          <Stack.Screen name="quest/new" options={{ presentation: 'modal' }} />
+        </Stack>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

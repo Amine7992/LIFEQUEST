@@ -1,5 +1,7 @@
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   Badge,
   Button,
@@ -9,14 +11,14 @@ import {
   ScreenBackground,
   ScreenHeader,
 } from '@/components/ui';
-import { colors, radii, spacing, typography } from '@/theme';
+import { colors, gradients, radii, spacing, typography } from '@/theme';
 import { useQuestStore } from '@/store/questStore';
 import { haptics } from '@/services/haptics';
 import { CATEGORY_META } from '@/constants/categories';
 import type { Quest } from '@/models';
 
 export default function QuestsScreen() {
-  const { quests, isCompletedToday, completeQuest, hasHydrated } = useQuestStore();
+  const { quests, isCompletedToday, completeQuest, archiveQuest, hasHydrated } = useQuestStore();
 
   if (!hasHydrated) {
     return (
@@ -25,6 +27,8 @@ export default function QuestsScreen() {
       </ScreenBackground>
     );
   }
+
+  const activeQuests = quests.filter((q) => !q.archived);
 
   const handleComplete = (quest: Quest) => {
     const result = completeQuest(quest.id);
@@ -36,7 +40,7 @@ export default function QuestsScreen() {
   return (
     <ScreenBackground>
       <FlatList
-        data={quests}
+        data={activeQuests}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
@@ -51,7 +55,7 @@ export default function QuestsScreen() {
           <EmptyState
             icon="flag-outline"
             title="No quests yet"
-            subtitle="New quests will appear here once added."
+            subtitle="Create your first quest to start your journey."
           />
         }
         ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
@@ -76,6 +80,15 @@ export default function QuestsScreen() {
                     ) : null}
                   </View>
                 </View>
+                <Pressable
+                  hitSlop={8}
+                  onPress={() => {
+                    haptics.select();
+                    archiveQuest(item.id);
+                  }}
+                >
+                  <Ionicons name="close-circle-outline" size={20} color={colors.textTertiary} />
+                </Pressable>
               </View>
               <View style={styles.footerRow}>
                 <Text style={styles.reward}>
@@ -92,6 +105,15 @@ export default function QuestsScreen() {
           );
         }}
       />
+
+      <Pressable style={styles.fab} onPress={() => router.push('/quest/new')}>
+        <LinearGradient
+          colors={gradients.primaryButton as unknown as [string, string]}
+          style={styles.fabGradient}
+        >
+          <Ionicons name="add" size={28} color={colors.textInverse} />
+        </LinearGradient>
+      </Pressable>
     </ScreenBackground>
   );
 }
@@ -104,6 +126,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.md,
     marginBottom: spacing.md,
+    alignItems: 'flex-start',
   },
   icon: {
     width: 40,
@@ -142,5 +165,23 @@ const styles = StyleSheet.create({
   reward: {
     ...typography.tiny,
     color: colors.gold,
+  },
+  fab: {
+    position: 'absolute',
+    right: spacing.lg,
+    bottom: spacing.xl,
+    borderRadius: radii.full,
+    shadowColor: colors.primary,
+    shadowOpacity: 0.5,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
+  },
+  fabGradient: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

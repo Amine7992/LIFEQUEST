@@ -9,7 +9,7 @@ import { getLevelProgress } from '@/utils/xp';
 
 export default function HeroScreen() {
   const hero = useHeroStore();
-  const { quests, hasHydrated: questsHydrated } = useQuestStore();
+  const { quests: allQuests, hasHydrated: questsHydrated } = useQuestStore();
 
   if (!hero.hasHydrated || !questsHydrated) {
     return (
@@ -19,6 +19,7 @@ export default function HeroScreen() {
     );
   }
 
+  const quests = allQuests.filter((q) => !q.archived);
   const progress = getLevelProgress(hero.totalXp);
   const bestStreak = quests.reduce((max, q) => Math.max(max, q.streak), 0);
   const questsCompleted = quests.filter((q) => q.lastCompletedAt !== null).length;
