@@ -1,42 +1,105 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { GlassCard, ScreenBackground, ScreenHeader } from '@/components/ui';
-import { colors, spacing, typography } from '@/theme';
+import { GlassCard, LoadingState, ScreenBackground, ScreenHeader } from '@/components/ui';
+import { colors, radii, spacing, typography } from '@/theme';
+import { useHeroStore } from '@/store/heroStore';
+import { useQuestStore } from '@/store/questStore';
+import { useAchievementStore } from '@/store/achievementStore';
+import { computeAchievementStats } from '@/utils/achievements';
+import { getNovaSuggestions } from '@/utils/suggestions';
 
 export default function NovaScreen() {
+  const hero = useHeroStore();
+  const { quests, hasHydrated: questsHydrated } = useQuestStore();
+  const { unlockedAt, hasHydrated: achievementsHydrated } = useAchievementStore();
+
+  if (!hero.hasHydrated || !questsHydrated || !achievementsHydrated) {
+    return (
+      <ScreenBackground>
+        <LoadingState />
+      </ScreenBackground>
+    );
+  }
+
+  const stats = computeAchievementStats(quests, hero);
+  const suggestions = getNovaSuggestions(quests, unlockedAt, stats);
+
   return (
     <ScreenBackground>
-      <View style={styles.content}>
-        <ScreenHeader eyebrow="AI COACH" title="NOVA" />
-        <GlassCard glow="cyan" style={styles.card}>
-          <Ionicons name="sparkles" size={36} color={colors.secondary} />
-          <Text style={styles.title}>NOVA is warming up</Text>
-          <Text style={styles.subtitle}>
-            Soon NOVA will analyze your progress and suggest realistic quests tailored to you.
-          </Text>
-        </GlassCard>
-      </View>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <ScreenHeader
+          eyebrow="AI COACH"
+          title="NOVA"
+          subtitle="Suggestions based on your recent progress."
+        />
+
+        {suggestions.length === 0 ? (
+          <GlassCard glow="cyan" style={styles.emptyCard}>
+            <Ionicons name="sparkles" size={36} color={colors.secondary} />
+            <Text style={styles.emptyTitle}>You&apos;re all caught up</Text>
+            <Text style={styles.emptySubtitle}>
+              No urgent nudges right now — keep completing quests and Nova will surface new ideas.
+            </Text>
+          </GlassCard>
+        ) : (
+          suggestions.map((suggestion) => (
+            <GlassCard key={suggestion.id} glow="cyan" style={styles.suggestionCard}>
+              <View style={styles.suggestionIcon}>
+                <Ionicons name={suggestion.icon} size={20} color={colors.secondary} />
+              </View>
+              <View style={styles.suggestionBody}>
+                <Text style={styles.suggestionTitle}>{suggestion.title}</Text>
+                <Text style={styles.suggestionDescription}>{suggestion.description}</Text>
+              </View>
+            </GlassCard>
+          ))
+        )}
+      </ScrollView>
     </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   content: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingBottom: spacing.xxxl,
+    paddingBottom: spacing.xxxl * 2,
+    gap: spacing.md,
   },
-  card: {
+  emptyCard: {
     alignItems: 'center',
     gap: spacing.sm,
   },
-  title: {
+  emptyTitle: {
     ...typography.h3,
     color: colors.textPrimary,
   },
-  subtitle: {
+  emptySubtitle: {
     ...typography.caption,
     color: colors.textSecondary,
     textAlign: 'center',
+  },
+  suggestionCard: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    alignItems: 'flex-start',
+  },
+  suggestionIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: radii.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.secondary + '22',
+  },
+  suggestionBody: {
+    flex: 1,
+    gap: 2,
+  },
+  suggestionTitle: {
+    ...typography.bodyRegular,
+    color: colors.textPrimary,
+  },
+  suggestionDescription: {
+    ...typography.caption,
+    color: colors.textSecondary,
   },
 });

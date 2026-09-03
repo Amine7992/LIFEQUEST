@@ -6,6 +6,7 @@ import { useHeroStore } from '@/store/heroStore';
 import { useQuestStore } from '@/store/questStore';
 import { useAchievementStore } from '@/store/achievementStore';
 import { getLevelProgress } from '@/utils/xp';
+import { computeAchievementStats } from '@/utils/achievements';
 import { CATEGORY_META } from '@/constants/categories';
 import { SEED_ACHIEVEMENTS } from '@/data/seedAchievements';
 import type { QuestCategory } from '@/models';
@@ -26,18 +27,7 @@ export default function ProgressScreen() {
   const quests = allQuests.filter((q) => !q.archived);
   const progress = getLevelProgress(hero.totalXp);
   const questsCompleted = quests.filter((q) => q.lastCompletedAt !== null).length;
-  const bestStreak = quests.reduce((max, q) => Math.max(max, q.streak), 0);
-  const categoriesCompleted = new Set(
-    quests.filter((q) => q.lastCompletedAt !== null).map((q) => q.category)
-  ).size;
-
-  const achievementStats = {
-    completions: hero.totalCompletions,
-    streak: bestStreak,
-    level: progress.level,
-    gold: hero.gold,
-    categories: categoriesCompleted,
-  };
+  const achievementStats = computeAchievementStats(allQuests, hero);
 
   const categoryCounts = quests.reduce<Record<string, number>>((acc, quest) => {
     acc[quest.category] = (acc[quest.category] ?? 0) + 1;

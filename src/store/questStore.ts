@@ -4,7 +4,7 @@ import { zustandAsyncStorage } from '@/services/storage';
 import { SEED_QUESTS } from '@/data/seedQuests';
 import { computeNextStreak } from '@/utils/streak';
 import { generateId } from '@/utils/id';
-import { getLevelProgress } from '@/utils/xp';
+import { computeAchievementStats } from '@/utils/achievements';
 import type { Achievement, Quest, QuestCategory, QuestFrequency } from '@/models';
 import { useHeroStore } from './heroStore';
 import { useAchievementStore } from './achievementStore';
@@ -99,20 +99,8 @@ export const useQuestStore = create<QuestState>()(
         useHeroStore.getState().addGold(quest.goldReward);
         useHeroStore.getState().incrementCompletions();
 
-        const updatedQuests = get().quests;
-        const bestStreak = updatedQuests.reduce((max, q) => Math.max(max, q.streak), 0);
-        const categoriesCompleted = new Set(
-          updatedQuests.filter((q) => q.lastCompletedAt !== null).map((q) => q.category)
-        ).size;
-        const hero = useHeroStore.getState();
-
-        const unlocked = useAchievementStore.getState().evaluate({
-          completions: hero.totalCompletions,
-          streak: bestStreak,
-          level: getLevelProgress(hero.totalXp).level,
-          gold: hero.gold,
-          categories: categoriesCompleted,
-        });
+        const stats = computeAchievementStats(get().quests, useHeroStore.getState());
+        const unlocked = useAchievementStore.getState().evaluate(stats);
 
         return { awarded: true, xp: quest.xpReward, gold: quest.goldReward, streak, unlocked };
       },
