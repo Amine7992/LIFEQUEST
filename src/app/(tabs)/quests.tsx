@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -5,6 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import {
   Badge,
   Button,
+  Chip,
   EmptyState,
   GlassCard,
   LoadingState,
@@ -18,7 +20,9 @@ import { CATEGORY_META } from '@/constants/categories';
 import type { Quest } from '@/models';
 
 export default function QuestsScreen() {
-  const { quests, isCompletedToday, completeQuest, archiveQuest, hasHydrated } = useQuestStore();
+  const { quests, isCompletedToday, completeQuest, archiveQuest, restoreQuest, hasHydrated } =
+    useQuestStore();
+  const [view, setView] = useState<'active' | 'archived'>('active');
 
   if (!hasHydrated) {
     return (
@@ -29,6 +33,8 @@ export default function QuestsScreen() {
   }
 
   const activeQuests = quests.filter((q) => !q.archived);
+  const archivedQuests = quests.filter((q) => q.archived);
+  const listData = view === 'active' ? activeQuests : archivedQuests;
 
   const handleComplete = (quest: Quest) => {
     const result = completeQuest(quest.id);
@@ -43,30 +49,49 @@ export default function QuestsScreen() {
   return (
     <ScreenBackground>
       <FlatList
-        data={activeQuests}
+        data={listData}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
         ListHeaderComponent={
-          <ScreenHeader
-            eyebrow="QUESTS"
-            title="Today's Quests"
-            subtitle="Complete quests to earn XP, gold and grow your streaks."
-          />
+          <View style={styles.headerWrap}>
+            <ScreenHeader
+              eyebrow="QUESTS"
+              title="Today's Quests"
+              subtitle="Complete quests to earn XP, gold and grow your streaks."
+            />
+            <View style={styles.viewToggle}>
+              <Chip label="Active" selected={view === 'active'} onPress={() => setView('active')} />
+              <Chip
+                label={archivedQuests.length > 0 ? `Archived (${archivedQuests.length})` : 'Archived'}
+                selected={view === 'archived'}
+                onPress={() => setView('archived')}
+              />
+            </View>
+          </View>
         }
         ListEmptyComponent={
-          <EmptyState
-            icon="flag-outline"
-            title="No quests yet"
-            subtitle="Create your first quest to start your journey."
-          />
+          view === 'active' ? (
+            <EmptyState
+              icon="flag-outline"
+              title="No quests yet"
+              subtitle="Create your first quest to start your journey."
+            />
+          ) : (
+            <EmptyState
+              icon="archive-outline"
+              title="No archived quests"
+              subtitle="Quests you archive will show up here."
+            />
+          )
         }
         ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
         renderItem={({ item }) => {
           const done = isCompletedToday(item);
           const meta = CATEGORY_META[item.category];
+          const archived = view === 'archived';
           return (
-            <GlassCard glow={done ? 'primary' : 'none'}>
+            <GlassCard glow={!archived && done ? 'primary' : 'none'} style={archived && styles.archivedCard}>
               <View style={styles.row}>
                 <View style={[styles.icon, { backgroundColor: meta.color + '22' }]}>
                   <Ionicons name={meta.icon} size={20} color={meta.color} />
@@ -87,37 +112,50 @@ export default function QuestsScreen() {
                     ) : null}
                   </View>
                 </View>
-                <View style={styles.rowActions}>
-                  <Pressable
-                    hitSlop={8}
-                    onPress={() => {
-                      haptics.select();
-                      router.push({ pathname: '/quest/new', params: { id: item.id } });
-                    }}
-                  >
-                    <Ionicons name="pencil-outline" size={18} color={colors.textTertiary} />
-                  </Pressable>
-                  <Pressable
-                    hitSlop={8}
-                    onPress={() => {
-                      haptics.select();
-                      archiveQuest(item.id);
-                    }}
-                  >
-                    <Ionicons name="close-circle-outline" size={20} color={colors.textTertiary} />
-                  </Pressable>
-                </View>
+                {archived ? null : (
+                  <View style={styles.rowActions}>
+                    <Pressable
+                      hitSlop={8}
+                      onPress={() => {
+                        haptics.select();
+                        router.push({ pathname: '/quest/new', params: { id: item.id } });
+                      }}
+                    >
+                      <Ionicons name="pencil-outline" size={18} color={colors.textTertiary} />
+                    </Pressable>
+                    <Pressable
+                      hitSlop={8}
+                      onPress={() => {
+                        haptics.select();
+                        archiveQuest(item.id);
+                      }}
+                    >
+                      <Ionicons name="close-circle-outline" size={20} color={colors.textTertiary} />
+                    </Pressable>
+                  </View>
+                )}
               </View>
               <View style={styles.footerRow}>
                 <Text style={styles.reward}>
                   +{item.xpReward} XP · +{item.goldReward} gold
                 </Text>
-                <Button
-                  label={done ? 'Done' : 'Complete'}
-                  variant={done ? 'ghost' : 'primary'}
-                  disabled={done}
-                  onPress={() => handleComplete(item)}
-                />
+                {archived ? (
+                  <Button
+                    label="Restore"
+                    variant="ghost"
+                    onPress={() => {
+                      haptics.select();
+                      restoreQuest(item.id);
+                    }}
+                  />
+                ) : (
+                  <Button
+                    label={done ? 'Done' : 'Complete'}
+                    variant={done ? 'ghost' : 'primary'}
+                    disabled={done}
+                    onPress={() => handleComplete(item)}
+                  />
+                )}
               </View>
             </GlassCard>
           );
@@ -139,6 +177,17 @@ export default function QuestsScreen() {
 const styles = StyleSheet.create({
   content: {
     paddingBottom: spacing.xxxl * 2,
+  },
+  headerWrap: {
+    gap: spacing.md,
+  },
+  viewToggle: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  archivedCard: {
+    opacity: 0.7,
   },
   row: {
     flexDirection: 'row',
