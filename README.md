@@ -41,3 +41,5 @@ npm start
 - `npm start` / `npm run android` / `npm run ios` / `npm run web` — run the app
 - `npm run lint` — ESLint
 - `npm run typecheck` — TypeScript
+- `npm test` — run the Jest test suite once
+- `npm run test:watch` — run Jest in watch mode
