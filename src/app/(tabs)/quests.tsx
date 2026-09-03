@@ -17,12 +17,15 @@ import { colors, gradients, radii, spacing, typography } from '@/theme';
 import { useQuestStore } from '@/store/questStore';
 import { haptics } from '@/services/haptics';
 import { CATEGORY_META } from '@/constants/categories';
-import type { Quest } from '@/models';
+import type { Quest, QuestCategory } from '@/models';
+
+type CategoryFilter = QuestCategory | 'all';
 
 export default function QuestsScreen() {
   const { quests, isCompletedToday, completeQuest, archiveQuest, restoreQuest, hasHydrated } =
     useQuestStore();
   const [view, setView] = useState<'active' | 'archived'>('active');
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
 
   if (!hasHydrated) {
     return (
@@ -34,7 +37,9 @@ export default function QuestsScreen() {
 
   const activeQuests = quests.filter((q) => !q.archived);
   const archivedQuests = quests.filter((q) => q.archived);
-  const listData = view === 'active' ? activeQuests : archivedQuests;
+  const listData = (view === 'active' ? activeQuests : archivedQuests).filter(
+    (q) => categoryFilter === 'all' || q.category === categoryFilter
+  );
 
   const handleComplete = (quest: Quest) => {
     const result = completeQuest(quest.id);
@@ -68,10 +73,32 @@ export default function QuestsScreen() {
                 onPress={() => setView('archived')}
               />
             </View>
+            <View style={styles.categoryFilterRow}>
+              <Chip
+                label="All"
+                selected={categoryFilter === 'all'}
+                onPress={() => setCategoryFilter('all')}
+              />
+              {(Object.keys(CATEGORY_META) as QuestCategory[]).map((category) => (
+                <Chip
+                  key={category}
+                  label={CATEGORY_META[category].label}
+                  color={CATEGORY_META[category].color}
+                  selected={categoryFilter === category}
+                  onPress={() => setCategoryFilter(category)}
+                />
+              ))}
+            </View>
           </View>
         }
         ListEmptyComponent={
-          view === 'active' ? (
+          categoryFilter !== 'all' ? (
+            <EmptyState
+              icon="filter-outline"
+              title="No quests in this category"
+              subtitle="Try a different category, or clear the filter."
+            />
+          ) : view === 'active' ? (
             <EmptyState
               icon="flag-outline"
               title="No quests yet"
@@ -183,6 +210,12 @@ const styles = StyleSheet.create({
   },
   viewToggle: {
     flexDirection: 'row',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  categoryFilterRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
     marginBottom: spacing.md,
   },
