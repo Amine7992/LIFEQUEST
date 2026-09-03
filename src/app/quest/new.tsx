@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Chip, ScreenBackground, TextField } from '@/components/ui';
 import { colors, spacing, typography } from '@/theme';
@@ -24,28 +24,47 @@ const FREQUENCIES: { value: QuestFrequency; label: string }[] = [
   { value: 'oneTime', label: 'One-time' },
 ];
 
-export default function NewQuestScreen() {
-  const addQuest = useQuestStore((state) => state.addQuest);
+function closestDifficulty(xpReward: number): Difficulty {
+  const entries = Object.entries(DIFFICULTY_META) as [Difficulty, { xp: number }][];
+  return entries.reduce<Difficulty>((best, [key, meta]) => {
+    const bestDiff = Math.abs(DIFFICULTY_META[best].xp - xpReward);
+    const diff = Math.abs(meta.xp - xpReward);
+    return diff < bestDiff ? key : best;
+  }, 'easy');
+}
 
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [category, setCategory] = useState<QuestCategory>('productivity');
-  const [frequency, setFrequency] = useState<QuestFrequency>('daily');
-  const [difficulty, setDifficulty] = useState<Difficulty>('easy');
+export default function NewQuestScreen() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const addQuest = useQuestStore((state) => state.addQuest);
+  const editQuest = useQuestStore((state) => state.editQuest);
+  const existingQuest = id ? useQuestStore.getState().quests.find((q) => q.id === id) : undefined;
+
+  const [title, setTitle] = useState(existingQuest?.title ?? '');
+  const [description, setDescription] = useState(existingQuest?.description ?? '');
+  const [category, setCategory] = useState<QuestCategory>(existingQuest?.category ?? 'productivity');
+  const [frequency, setFrequency] = useState<QuestFrequency>(existingQuest?.frequency ?? 'daily');
+  const [difficulty, setDifficulty] = useState<Difficulty>(
+    existingQuest ? closestDifficulty(existingQuest.xpReward) : 'easy'
+  );
 
   const canSave = title.trim().length > 0;
 
   const handleSave = () => {
     if (!canSave) return;
     const reward = DIFFICULTY_META[difficulty];
-    addQuest({
+    const input = {
       title: title.trim(),
       description: description.trim() || undefined,
       category,
       frequency,
       xpReward: reward.xp,
       goldReward: reward.gold,
-    });
+    };
+    if (existingQuest) {
+      editQuest(existingQuest.id, input);
+    } else {
+      addQuest(input);
+    }
     haptics.success();
     router.back();
   };
@@ -57,7 +76,7 @@ export default function NewQuestScreen() {
         style={styles.flex}
       >
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>New Quest</Text>
+          <Text style={styles.headerTitle}>{existingQuest ? 'Edit Quest' : 'New Quest'}</Text>
           <Pressable hitSlop={8} onPress={() => router.back()}>
             <Ionicons name="close" size={24} color={colors.textSecondary} />
           </Pressable>
@@ -122,7 +141,11 @@ export default function NewQuestScreen() {
             </View>
           </View>
 
-          <Button label="Create Quest" onPress={handleSave} disabled={!canSave} />
+          <Button
+            label={existingQuest ? 'Save Changes' : 'Create Quest'}
+            onPress={handleSave}
+            disabled={!canSave}
+          />
         </ScrollView>
       </KeyboardAvoidingView>
     </ScreenBackground>

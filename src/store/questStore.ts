@@ -33,6 +33,7 @@ interface QuestState {
   completeQuest: (id: string) => CompletionResult;
   isCompletedToday: (quest: Quest) => boolean;
   addQuest: (input: NewQuestInput) => void;
+  editQuest: (id: string, input: NewQuestInput) => void;
   archiveQuest: (id: string) => void;
 }
 
@@ -55,6 +56,11 @@ export const useQuestStore = create<QuestState>()(
           archived: false,
         };
         set((state) => ({ quests: [...state.quests, quest] }));
+      },
+      editQuest: (id, input) => {
+        set((state) => ({
+          quests: state.quests.map((q) => (q.id === id ? { ...q, ...input } : q)),
+        }));
       },
       archiveQuest: (id) => {
         set((state) => ({

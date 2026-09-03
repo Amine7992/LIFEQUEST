@@ -87,15 +87,26 @@ export default function QuestsScreen() {
                     ) : null}
                   </View>
                 </View>
-                <Pressable
-                  hitSlop={8}
-                  onPress={() => {
-                    haptics.select();
-                    archiveQuest(item.id);
-                  }}
-                >
-                  <Ionicons name="close-circle-outline" size={20} color={colors.textTertiary} />
-                </Pressable>
+                <View style={styles.rowActions}>
+                  <Pressable
+                    hitSlop={8}
+                    onPress={() => {
+                      haptics.select();
+                      router.push({ pathname: '/quest/new', params: { id: item.id } });
+                    }}
+                  >
+                    <Ionicons name="pencil-outline" size={18} color={colors.textTertiary} />
+                  </Pressable>
+                  <Pressable
+                    hitSlop={8}
+                    onPress={() => {
+                      haptics.select();
+                      archiveQuest(item.id);
+                    }}
+                  >
+                    <Ionicons name="close-circle-outline" size={20} color={colors.textTertiary} />
+                  </Pressable>
+                </View>
               </View>
               <View style={styles.footerRow}>
                 <Text style={styles.reward}>
@@ -145,6 +156,11 @@ const styles = StyleSheet.create({
   textWrap: {
     flex: 1,
     gap: 4,
+  },
+  rowActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    alignItems: 'center',
   },
   title: {
     ...typography.body,
