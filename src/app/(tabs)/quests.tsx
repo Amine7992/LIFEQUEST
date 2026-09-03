@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -16,6 +16,7 @@ import {
 import { colors, gradients, radii, spacing, typography } from '@/theme';
 import { useQuestStore } from '@/store/questStore';
 import { haptics } from '@/services/haptics';
+import { confirmAction } from '@/services/confirm';
 import { CATEGORY_META } from '@/constants/categories';
 import type { Quest, QuestCategory } from '@/models';
 
@@ -58,16 +59,14 @@ export default function QuestsScreen() {
     }
   };
 
-  const handleDelete = (quest: Quest) => {
+  const handleDelete = async (quest: Quest) => {
     haptics.warning();
-    Alert.alert('Delete quest?', `"${quest.title}" will be permanently deleted. This can't be undone.`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => deleteQuest(quest.id),
-      },
-    ]);
+    const confirmed = await confirmAction(
+      'Delete quest?',
+      `"${quest.title}" will be permanently deleted. This can't be undone.`,
+      'Delete'
+    );
+    if (confirmed) deleteQuest(quest.id);
   };
 
   return (

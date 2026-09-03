@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,6 +10,7 @@ import { useHeroStore } from '@/store/heroStore';
 import { useQuestStore } from '@/store/questStore';
 import { useAchievementStore } from '@/store/achievementStore';
 import { haptics } from '@/services/haptics';
+import { confirmAction } from '@/services/confirm';
 
 const TIME_PRESETS = [
   { label: 'Morning · 8:00', hour: 8, minute: 0 },
@@ -48,24 +49,17 @@ export default function SettingsScreen() {
 
   const permissionDenied = remindersEnabled && permissionStatus === 'denied';
 
-  const handleResetProgress = () => {
+  const handleResetProgress = async () => {
     haptics.warning();
-    Alert.alert(
+    const confirmed = await confirmAction(
       'Reset all progress?',
       'Your hero, quests, and achievements will be permanently reset to their starting state. This cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Reset',
-          style: 'destructive',
-          onPress: () => {
-            useHeroStore.getState().resetHero();
-            useQuestStore.getState().resetQuests();
-            useAchievementStore.getState().resetAchievements();
-          },
-        },
-      ]
+      'Reset'
     );
+    if (!confirmed) return;
+    useHeroStore.getState().resetHero();
+    useQuestStore.getState().resetQuests();
+    useAchievementStore.getState().resetAchievements();
   };
 
   return (
