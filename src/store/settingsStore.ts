@@ -26,6 +26,24 @@ async function applyReminder(
   return scheduleDailyReminder(hour, minute, REMINDER_CONTENT);
 }
 
+// setReminderTime / setRemindersEnabled / syncReminder can all be triggered in quick
+// succession (e.g. tapping two time presets before the first finishes). Each reads
+// reminderNotificationId then does two awaited OS calls before writing it back, so
+// without serializing them, two calls can race: both read the same "previous" id,
+// and whichever finishes last clobbers the store's id while the other's freshly
+// scheduled notification is orphaned — silently duplicated forever, uncancellable
+// from the UI. Routing every reminder mutation through this queue makes them run
+// strictly one at a time, so each one always sees the real latest id.
+let reminderQueue: Promise<unknown> = Promise.resolve();
+function withReminderQueue<T>(task: () => Promise<T>): Promise<T> {
+  const run = reminderQueue.then(task, task);
+  reminderQueue = run.then(
+    () => undefined,
+    () => undefined
+  );
+  return run;
+}
+
 interface SettingsState {
   remindersEnabled: boolean;
   reminderHour: number;
@@ -51,57 +69,60 @@ export const useSettingsStore = create<SettingsState>()(
       hasHydrated: false,
       setHasHydrated: (value) => set({ hasHydrated: value }),
 
-      setReminderTime: async (hour, minute) => {
-        set({ reminderHour: hour, reminderMinute: minute });
-        if (get().remindersEnabled && get().permissionStatus === 'granted') {
-          const id = await applyReminder(hour, minute, get().reminderNotificationId);
+      setReminderTime: (hour, minute) =>
+        withReminderQueue(async () => {
+          set({ reminderHour: hour, reminderMinute: minute });
+          if (get().remindersEnabled && get().permissionStatus === 'granted') {
+            const id = await applyReminder(hour, minute, get().reminderNotificationId);
+            set({ reminderNotificationId: id });
+          }
+        }),
+
+      setRemindersEnabled: (enabled) =>
+        withReminderQueue(async () => {
+          set({ remindersEnabled: enabled });
+
+          if (!enabled) {
+            await cancelReminder(get().reminderNotificationId);
+            set({ reminderNotificationId: null });
+            return;
+          }
+
+          let status = get().permissionStatus;
+          if (status !== 'granted') {
+            status = await requestNotificationPermission();
+            set({ permissionStatus: status });
+          }
+          if (status !== 'granted') return;
+
+          const id = await applyReminder(
+            get().reminderHour,
+            get().reminderMinute,
+            get().reminderNotificationId
+          );
           set({ reminderNotificationId: id });
-        }
-      },
+        }),
 
-      setRemindersEnabled: async (enabled) => {
-        set({ remindersEnabled: enabled });
+      syncReminder: () =>
+        withReminderQueue(async () => {
+          let status = await getNotificationPermissionStatus();
 
-        if (!enabled) {
-          await cancelReminder(get().reminderNotificationId);
-          set({ reminderNotificationId: null });
-          return;
-        }
-
-        let status = get().permissionStatus;
-        if (status !== 'granted') {
-          status = await requestNotificationPermission();
+          // Only auto-prompt when permission has genuinely never been decided, and
+          // only because reminders are on by default — never re-prompt after a denial.
+          if (get().remindersEnabled && status === 'unknown') {
+            status = await requestNotificationPermission();
+          }
           set({ permissionStatus: status });
-        }
-        if (status !== 'granted') return;
 
-        const id = await applyReminder(
-          get().reminderHour,
-          get().reminderMinute,
-          get().reminderNotificationId
-        );
-        set({ reminderNotificationId: id });
-      },
+          if (!get().remindersEnabled || status !== 'granted') return;
 
-      syncReminder: async () => {
-        let status = await getNotificationPermissionStatus();
-
-        // Only auto-prompt when permission has genuinely never been decided, and
-        // only because reminders are on by default — never re-prompt after a denial.
-        if (get().remindersEnabled && status === 'unknown') {
-          status = await requestNotificationPermission();
-        }
-        set({ permissionStatus: status });
-
-        if (!get().remindersEnabled || status !== 'granted') return;
-
-        const id = await applyReminder(
-          get().reminderHour,
-          get().reminderMinute,
-          get().reminderNotificationId
-        );
-        set({ reminderNotificationId: id });
-      },
+          const id = await applyReminder(
+            get().reminderHour,
+            get().reminderMinute,
+            get().reminderNotificationId
+          );
+          set({ reminderNotificationId: id });
+        }),
     }),
     {
       name: 'lifequest.settings',

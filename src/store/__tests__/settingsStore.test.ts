@@ -96,6 +96,26 @@ describe('setReminderTime', () => {
   });
 });
 
+describe('reminder mutations are serialized', () => {
+  it('resolves overlapping setReminderTime calls in order, without losing a scheduled notification', async () => {
+    useSettingsStore.setState({ permissionStatus: 'granted', reminderNotificationId: null });
+    mockScheduleDailyReminder.mockResolvedValueOnce('notif-A').mockResolvedValueOnce('notif-B');
+
+    // Two calls fired back-to-back, neither awaited before the next starts —
+    // simulates a user tapping two different time presets in quick succession.
+    const first = useSettingsStore.getState().setReminderTime(8, 0);
+    const second = useSettingsStore.getState().setReminderTime(19, 0);
+    await Promise.all([first, second]);
+
+    // The second call must cancel the id the first call actually scheduled — not a
+    // stale id read before the first call finished — otherwise notif-A leaks as an
+    // uncancellable, permanently duplicated daily reminder.
+    expect(mockCancelReminder).toHaveBeenNthCalledWith(1, null);
+    expect(mockCancelReminder).toHaveBeenNthCalledWith(2, 'notif-A');
+    expect(useSettingsStore.getState().reminderNotificationId).toBe('notif-B');
+  });
+});
+
 describe('syncReminder', () => {
   it('auto-prompts for permission only when status is genuinely unknown and reminders are on', async () => {
     mockGetNotificationPermissionStatus.mockResolvedValue('unknown');
