@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, spacing, typography } from '@/theme';
 
 interface ScreenHeaderProps {
   eyebrow?: string;
-  title: string;
+  title: ReactNode;
   subtitle?: string;
 }
 
@@ -11,7 +12,7 @@ export function ScreenHeader({ eyebrow, title, subtitle }: ScreenHeaderProps) {
   return (
     <View style={styles.wrapper}>
       {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
-      <Text style={styles.title}>{title}</Text>
+      {typeof title === 'string' ? <Text style={styles.title}>{title}</Text> : title}
       {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
     </View>
   );

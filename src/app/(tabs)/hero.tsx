@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { GlassCard, LoadingState, ScreenBackground, ScreenHeader } from '@/components/ui';
@@ -12,6 +13,8 @@ import { haptics } from '@/services/haptics';
 export default function HeroScreen() {
   const hero = useHeroStore();
   const { quests: allQuests, hasHydrated: questsHydrated } = useQuestStore();
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState(hero.name);
 
   if (!hero.hasHydrated || !questsHydrated) {
     return (
@@ -33,6 +36,20 @@ export default function HeroScreen() {
     { icon: 'star', label: 'Total XP', value: hero.totalXp, color: colors.primary },
   ] as const;
 
+  const handleStartEditName = () => {
+    haptics.select();
+    setNameDraft(hero.name);
+    setEditingName(true);
+  };
+
+  const handleSaveName = () => {
+    const trimmed = nameDraft.trim();
+    if (trimmed.length > 0) {
+      hero.setName(trimmed);
+    }
+    setEditingName(false);
+  };
+
   const handleTitlePress = (id: string) => {
     if (hero.unlockedTitleIds.includes(id)) {
       haptics.select();
@@ -46,7 +63,35 @@ export default function HeroScreen() {
   return (
     <ScreenBackground>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <ScreenHeader eyebrow="HERO" title={hero.name} subtitle={hero.title} />
+        <ScreenHeader
+          eyebrow="HERO"
+          title={
+            editingName ? (
+              <View style={styles.nameEditRow}>
+                <TextInput
+                  value={nameDraft}
+                  onChangeText={setNameDraft}
+                  style={styles.nameInput}
+                  autoFocus
+                  maxLength={24}
+                  returnKeyType="done"
+                  onSubmitEditing={handleSaveName}
+                />
+                <Pressable hitSlop={8} onPress={handleSaveName}>
+                  <Ionicons name="checkmark-circle" size={22} color={colors.success} />
+                </Pressable>
+              </View>
+            ) : (
+              <View style={styles.nameRow}>
+                <Text style={styles.nameText}>{hero.name}</Text>
+                <Pressable hitSlop={8} onPress={handleStartEditName}>
+                  <Ionicons name="pencil-outline" size={16} color={colors.textTertiary} />
+                </Pressable>
+              </View>
+            )
+          }
+          subtitle={hero.title}
+        />
 
         <GlassCard glow="primary" padding={0} style={styles.avatarCard}>
           <LinearGradient colors={gradients.hero as unknown as [string, string]} style={styles.avatarGradient}>
@@ -116,6 +161,28 @@ const styles = StyleSheet.create({
   },
   avatarCard: {
     alignItems: 'center',
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  nameText: {
+    ...typography.h1,
+    color: colors.textPrimary,
+  },
+  nameEditRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  nameInput: {
+    ...typography.h1,
+    color: colors.textPrimary,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderStrong,
+    paddingVertical: 2,
+    minWidth: 140,
   },
   avatarGradient: {
     width: '100%',
