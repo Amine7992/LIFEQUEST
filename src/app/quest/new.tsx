@@ -84,6 +84,7 @@ export default function NewQuestScreen() {
             value={title}
             onChangeText={setTitle}
             autoFocus
+            maxLength={60}
           />
           <TextField
             label="Description (optional)"
@@ -91,6 +92,7 @@ export default function NewQuestScreen() {
             value={description}
             onChangeText={setDescription}
             multiline
+            maxLength={200}
           />
 
           <View style={styles.section}>

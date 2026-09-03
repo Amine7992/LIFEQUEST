@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import * as Linking from 'expo-linking';
 import { Ionicons } from '@expo/vector-icons';
-import { Chip, GlassCard, LoadingState, ScreenBackground } from '@/components/ui';
+import { Button, Chip, GlassCard, LoadingState, ScreenBackground } from '@/components/ui';
 import { colors, spacing, typography } from '@/theme';
 import { useSettingsStore } from '@/store/settingsStore';
 import { haptics } from '@/services/haptics';
@@ -79,10 +80,20 @@ export default function SettingsScreen() {
         </View>
 
         {permissionDenied ? (
-          <Text style={styles.warning}>
-            Notifications are disabled for LIFEQUEST in your device settings, so reminders won&apos;t
-            appear. Enable them from your system settings to receive nudges.
-          </Text>
+          <View style={styles.warningBlock}>
+            <Text style={styles.warning}>
+              Notifications are disabled for LIFEQUEST in your device settings, so reminders
+              won&apos;t appear.
+            </Text>
+            <Button
+              label="Open system settings"
+              variant="ghost"
+              onPress={() => {
+                haptics.select();
+                Linking.openSettings().catch(() => {});
+              }}
+            />
+          </View>
         ) : null}
 
         {remindersEnabled ? (
@@ -140,6 +151,10 @@ const styles = StyleSheet.create({
   rowSubtitle: {
     ...typography.caption,
     color: colors.textSecondary,
+  },
+  warningBlock: {
+    gap: spacing.sm,
+    alignItems: 'flex-start',
   },
   warning: {
     ...typography.tiny,
