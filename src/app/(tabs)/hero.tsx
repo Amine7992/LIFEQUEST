@@ -27,12 +27,11 @@ export default function HeroScreen() {
     );
   }
 
-  const quests = allQuests.filter((q) => !q.archived);
   const progress = getLevelProgress(hero.totalXp);
-  // Lifetime best streak, matching how achievements are unlocked — archiving a quest
-  // shouldn't make an already-earned streak disappear from the displayed stat.
+  // Both lifetime stats, matching how achievements are unlocked — archiving a quest
+  // shouldn't make an already-earned streak or completion disappear from display.
   const bestStreak = computeAchievementStats(allQuests, hero).streak;
-  const questsCompleted = quests.filter((q) => q.lastCompletedAt !== null).length;
+  const questsCompleted = allQuests.filter((q) => q.lastCompletedAt !== null).length;
 
   const stats = [
     { icon: 'trophy', label: 'Level', value: progress.level, color: colors.gold },

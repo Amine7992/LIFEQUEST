@@ -28,7 +28,9 @@ export default function ProgressScreen() {
 
   const quests = allQuests.filter((q) => !q.archived);
   const progress = getLevelProgress(hero.totalXp);
-  const questsCompleted = quests.filter((q) => q.lastCompletedAt !== null).length;
+  // Lifetime count — archiving a quest you'd already completed shouldn't make it
+  // disappear from your completed total.
+  const questsCompleted = allQuests.filter((q) => q.lastCompletedAt !== null).length;
   const achievementStats = computeAchievementStats(allQuests, hero);
 
   const categoryCounts = quests.reduce<Record<string, number>>((acc, quest) => {
