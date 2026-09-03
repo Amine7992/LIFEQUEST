@@ -21,6 +21,7 @@ function makeQuest(partial: Partial<Quest> & Pick<Quest, 'id' | 'category'>): Qu
   return {
     title: 'Test quest',
     frequency: 'daily',
+    difficulty: 'easy',
     xpReward: 10,
     goldReward: 1,
     streak: 0,

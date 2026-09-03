@@ -24,15 +24,6 @@ const FREQUENCIES: { value: QuestFrequency; label: string }[] = [
   { value: 'oneTime', label: 'One-time' },
 ];
 
-function closestDifficulty(xpReward: number): Difficulty {
-  const entries = Object.entries(DIFFICULTY_META) as [Difficulty, { xp: number }][];
-  return entries.reduce<Difficulty>((best, [key, meta]) => {
-    const bestDiff = Math.abs(DIFFICULTY_META[best].xp - xpReward);
-    const diff = Math.abs(meta.xp - xpReward);
-    return diff < bestDiff ? key : best;
-  }, 'easy');
-}
-
 export default function NewQuestScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const addQuest = useQuestStore((state) => state.addQuest);
@@ -43,9 +34,7 @@ export default function NewQuestScreen() {
   const [description, setDescription] = useState(existingQuest?.description ?? '');
   const [category, setCategory] = useState<QuestCategory>(existingQuest?.category ?? 'productivity');
   const [frequency, setFrequency] = useState<QuestFrequency>(existingQuest?.frequency ?? 'daily');
-  const [difficulty, setDifficulty] = useState<Difficulty>(
-    existingQuest ? closestDifficulty(existingQuest.xpReward) : 'easy'
-  );
+  const [difficulty, setDifficulty] = useState<Difficulty>(existingQuest?.difficulty ?? 'easy');
 
   const canSave = title.trim().length > 0;
 
@@ -57,6 +46,7 @@ export default function NewQuestScreen() {
       description: description.trim() || undefined,
       category,
       frequency,
+      difficulty,
       xpReward: reward.xp,
       goldReward: reward.gold,
     };

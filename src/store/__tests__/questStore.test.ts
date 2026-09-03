@@ -7,6 +7,7 @@ const RUN_5K: NewQuestInput = {
   title: 'Run 5k',
   category: 'fitness',
   frequency: 'daily',
+  difficulty: 'medium',
   xpReward: 30,
   goldReward: 5,
 };
@@ -49,6 +50,7 @@ describe('useQuestStore', () => {
         title: 'Run 10k',
         category: 'fitness',
         frequency: 'daily',
+        difficulty: 'hard',
         xpReward: 50,
         goldReward: 8,
       });

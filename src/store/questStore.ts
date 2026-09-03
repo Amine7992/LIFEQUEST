@@ -5,6 +5,7 @@ import { SEED_QUESTS } from '@/data/seedQuests';
 import { computeNextStreak } from '@/utils/streak';
 import { generateId } from '@/utils/id';
 import { computeAchievementStats } from '@/utils/achievements';
+import type { Difficulty } from '@/constants/difficulty';
 import type { Achievement, Quest, QuestCategory, QuestFrequency } from '@/models';
 import { useHeroStore } from './heroStore';
 import { useAchievementStore } from './achievementStore';
@@ -22,6 +23,7 @@ export interface NewQuestInput {
   description?: string;
   category: QuestCategory;
   frequency: QuestFrequency;
+  difficulty: Difficulty;
   xpReward: number;
   goldReward: number;
 }

@@ -1,9 +1,24 @@
 import type { Quest } from '@/models';
+import { DIFFICULTY_META, type Difficulty } from '@/constants/difficulty';
 
 const now = new Date().toISOString();
 
-function quest(partial: Omit<Quest, 'streak' | 'lastCompletedAt' | 'createdAt' | 'archived'>): Quest {
-  return { ...partial, streak: 0, lastCompletedAt: null, createdAt: now, archived: false };
+function quest(
+  partial: Omit<
+    Quest,
+    'streak' | 'lastCompletedAt' | 'createdAt' | 'archived' | 'xpReward' | 'goldReward'
+  > & { difficulty: Difficulty }
+): Quest {
+  const reward = DIFFICULTY_META[partial.difficulty];
+  return {
+    ...partial,
+    xpReward: reward.xp,
+    goldReward: reward.gold,
+    streak: 0,
+    lastCompletedAt: null,
+    createdAt: now,
+    archived: false,
+  };
 }
 
 export const SEED_QUESTS: Quest[] = [
@@ -13,8 +28,7 @@ export const SEED_QUESTS: Quest[] = [
     description: 'Start the day hydrated.',
     category: 'fitness',
     frequency: 'daily',
-    xpReward: 15,
-    goldReward: 2,
+    difficulty: 'easy',
   }),
   quest({
     id: 'seed-deep-work',
@@ -22,16 +36,14 @@ export const SEED_QUESTS: Quest[] = [
     description: '25+ minutes of distraction-free work.',
     category: 'productivity',
     frequency: 'daily',
-    xpReward: 35,
-    goldReward: 5,
+    difficulty: 'medium',
   }),
   quest({
     id: 'seed-read',
     title: 'Read for 15 minutes',
     category: 'learning',
     frequency: 'daily',
-    xpReward: 25,
-    goldReward: 4,
+    difficulty: 'easy',
   }),
   quest({
     id: 'seed-breathe',
@@ -39,7 +51,6 @@ export const SEED_QUESTS: Quest[] = [
     description: '5 minutes of calm, no screens.',
     category: 'mindfulness',
     frequency: 'daily',
-    xpReward: 20,
-    goldReward: 3,
+    difficulty: 'easy',
   }),
 ];

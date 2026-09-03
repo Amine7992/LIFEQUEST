@@ -1,3 +1,5 @@
+import type { Difficulty } from '@/constants/difficulty';
+
 export type QuestCategory =
   | 'productivity'
   | 'fitness'
@@ -13,6 +15,7 @@ export interface Quest {
   description?: string;
   category: QuestCategory;
   frequency: QuestFrequency;
+  difficulty: Difficulty;
   xpReward: number;
   goldReward: number;
   streak: number;
