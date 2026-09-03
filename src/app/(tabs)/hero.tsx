@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { GlassCard, LoadingState, ScreenBackground, ScreenHeader } from '@/components/ui';
@@ -6,6 +6,8 @@ import { colors, gradients, radii, spacing, typography } from '@/theme';
 import { useHeroStore } from '@/store/heroStore';
 import { useQuestStore } from '@/store/questStore';
 import { getLevelProgress } from '@/utils/xp';
+import { SEED_TITLES } from '@/data/seedTitles';
+import { haptics } from '@/services/haptics';
 
 export default function HeroScreen() {
   const hero = useHeroStore();
@@ -30,6 +32,16 @@ export default function HeroScreen() {
     { icon: 'flag', label: 'Active Quests', value: questsCompleted, color: colors.secondary },
     { icon: 'star', label: 'Total XP', value: hero.totalXp, color: colors.primary },
   ] as const;
+
+  const handleTitlePress = (id: string) => {
+    if (hero.unlockedTitleIds.includes(id)) {
+      haptics.select();
+      hero.equipTitle(id);
+      return;
+    }
+    const unlocked = hero.unlockTitle(id);
+    haptics[unlocked ? 'success' : 'warning']();
+  };
 
   return (
     <ScreenBackground>
@@ -56,10 +68,41 @@ export default function HeroScreen() {
         </View>
 
         <GlassCard style={styles.section}>
-          <Text style={styles.sectionTitle}>Hero Customization</Text>
-          <Text style={styles.sectionHint}>
-            Unlock outfits, pets and world decorations as you level up. Coming soon.
-          </Text>
+          <Text style={styles.sectionTitle}>Titles</Text>
+          <Text style={styles.sectionHint}>Spend gold to unlock and equip a new title.</Text>
+          <View style={styles.titleGrid}>
+            {SEED_TITLES.map((titleDef) => {
+              const owned = hero.unlockedTitleIds.includes(titleDef.id);
+              const equipped = hero.title === titleDef.label;
+              const affordable = hero.gold >= titleDef.cost;
+              return (
+                <Pressable
+                  key={titleDef.id}
+                  onPress={() => handleTitlePress(titleDef.id)}
+                  disabled={!owned && !affordable}
+                  style={[
+                    styles.titleChip,
+                    equipped && styles.titleChipEquipped,
+                    !owned && !affordable && styles.titleChipDisabled,
+                  ]}
+                >
+                  <Text style={[styles.titleLabel, equipped && styles.titleLabelEquipped]}>
+                    {titleDef.label}
+                  </Text>
+                  {equipped ? (
+                    <Ionicons name="checkmark-circle" size={14} color={colors.secondary} />
+                  ) : owned ? (
+                    <Text style={styles.titleHint}>Equip</Text>
+                  ) : (
+                    <View style={styles.titleCostRow}>
+                      <Ionicons name="diamond" size={12} color={colors.gold} />
+                      <Text style={styles.titleCost}>{titleDef.cost}</Text>
+                    </View>
+                  )}
+                </Pressable>
+              );
+            })}
+          </View>
         </GlassCard>
       </ScrollView>
     </ScreenBackground>
@@ -125,5 +168,48 @@ const styles = StyleSheet.create({
   sectionHint: {
     ...typography.caption,
     color: colors.textSecondary,
+  },
+  titleGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  titleChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.glass,
+  },
+  titleChipEquipped: {
+    borderColor: colors.secondary,
+    backgroundColor: colors.secondary + '22',
+  },
+  titleChipDisabled: {
+    opacity: 0.5,
+  },
+  titleLabel: {
+    ...typography.caption,
+    color: colors.textPrimary,
+  },
+  titleLabelEquipped: {
+    color: colors.secondary,
+  },
+  titleHint: {
+    ...typography.tiny,
+    color: colors.textTertiary,
+  },
+  titleCostRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  titleCost: {
+    ...typography.tiny,
+    color: colors.gold,
   },
 });
