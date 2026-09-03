@@ -1,4 +1,4 @@
-import { useQuestStore } from '../questStore';
+import { useQuestStore, migrateQuestState } from '../questStore';
 import { useHeroStore } from '../heroStore';
 import { useAchievementStore } from '../achievementStore';
 import type { NewQuestInput } from '../questStore';
@@ -186,6 +186,39 @@ describe('useQuestStore', () => {
       useQuestStore.getState().completeQuest(quest.id);
       const updated = useQuestStore.getState().quests[0];
       expect(useQuestStore.getState().isCompletedToday(updated)).toBe(true);
+    });
+  });
+
+  describe('migrateQuestState', () => {
+    it('backfills a difficulty for quests persisted before v2', () => {
+      const legacyState = {
+        quests: [{ id: 'q1', title: 'Old quest', category: 'fitness', frequency: 'daily' }],
+      };
+
+      const migrated = migrateQuestState(legacyState, 1) as typeof legacyState;
+
+      expect(migrated.quests[0]).toMatchObject({ id: 'q1', difficulty: 'medium' });
+    });
+
+    it('does not override an existing difficulty', () => {
+      const legacyState = {
+        quests: [{ id: 'q1', difficulty: 'hard' }],
+      };
+
+      const migrated = migrateQuestState(legacyState, 1) as typeof legacyState;
+
+      expect(migrated.quests[0].difficulty).toBe('hard');
+    });
+
+    it('passes state through unchanged once already at the current version', () => {
+      const state = { quests: [{ id: 'q1' }] };
+      expect(migrateQuestState(state, 2)).toBe(state);
+    });
+
+    it('tolerates missing or malformed persisted state', () => {
+      expect(migrateQuestState(null, 1)).toBeNull();
+      expect(migrateQuestState(undefined, 1)).toBeUndefined();
+      expect(migrateQuestState({}, 1)).toEqual({});
     });
   });
 });

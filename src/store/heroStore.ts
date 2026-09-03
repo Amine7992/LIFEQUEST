@@ -59,6 +59,7 @@ export const useHeroStore = create<HeroState>()(
     }),
     {
       name: 'lifequest.hero',
+      version: 1,
       storage: createJSONStorage(() => zustandAsyncStorage),
       onRehydrateStorage: () => (state) => state?.setHasHydrated(true),
     }

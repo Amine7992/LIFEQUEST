@@ -105,6 +105,7 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: 'lifequest.settings',
+      version: 1,
       storage: createJSONStorage(() => zustandAsyncStorage),
       onRehydrateStorage: () => (state) => state?.setHasHydrated(true),
     }

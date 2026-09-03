@@ -43,6 +43,7 @@ export const useAchievementStore = create<AchievementState>()(
     }),
     {
       name: 'lifequest.achievements',
+      version: 1,
       storage: createJSONStorage(() => zustandAsyncStorage),
       onRehydrateStorage: () => (state) => state?.setHasHydrated(true),
     }

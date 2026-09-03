@@ -30,6 +30,19 @@ export interface NewQuestInput {
   goldReward: number;
 }
 
+/** v2 added `difficulty` to Quest; backfill it for anything persisted before that. */
+export function migrateQuestState(persistedState: unknown, version: number): unknown {
+  if (version >= 2) return persistedState;
+  const state = persistedState as { quests?: Record<string, unknown>[] } | null;
+  if (state && Array.isArray(state.quests)) {
+    return {
+      ...state,
+      quests: state.quests.map((q) => ({ difficulty: 'medium', ...q })),
+    };
+  }
+  return persistedState;
+}
+
 interface QuestState {
   quests: Quest[];
   hasHydrated: boolean;
@@ -130,8 +143,10 @@ export const useQuestStore = create<QuestState>()(
     }),
     {
       name: 'lifequest.quests',
+      version: 2,
       storage: createJSONStorage(() => zustandAsyncStorage),
       onRehydrateStorage: () => (state) => state?.setHasHydrated(true),
+      migrate: migrateQuestState,
     }
   )
 );
