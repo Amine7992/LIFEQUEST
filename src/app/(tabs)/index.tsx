@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -16,6 +16,7 @@ import { useHeroStore } from '@/store/heroStore';
 import { useQuestStore } from '@/store/questStore';
 import { getLevelProgress } from '@/utils/xp';
 import { CATEGORY_META } from '@/constants/categories';
+import { haptics } from '@/services/haptics';
 
 export default function WorldScreen() {
   const hero = useHeroStore();
@@ -38,11 +39,24 @@ export default function WorldScreen() {
   return (
     <ScreenBackground>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <ScreenHeader
-          eyebrow="MY WORLD"
-          title={`Welcome back, ${hero.name}`}
-          subtitle="Your life. Your quests. Your world."
-        />
+        <View style={styles.headerRow}>
+          <View style={styles.headerText}>
+            <ScreenHeader
+              eyebrow="MY WORLD"
+              title={`Welcome back, ${hero.name}`}
+              subtitle="Your life. Your quests. Your world."
+            />
+          </View>
+          <Pressable
+            hitSlop={8}
+            onPress={() => {
+              haptics.select();
+              router.push('/settings');
+            }}
+          >
+            <Ionicons name="settings-outline" size={22} color={colors.textSecondary} />
+          </Pressable>
+        </View>
 
         <GlassCard glow="primary" style={styles.section}>
           <XPBar
@@ -113,6 +127,14 @@ const styles = StyleSheet.create({
   content: {
     paddingBottom: spacing.xxxl * 2,
     gap: spacing.lg,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  headerText: {
+    flex: 1,
   },
   section: {
     gap: spacing.md,

@@ -1,0 +1,150 @@
+import { useEffect } from 'react';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { Chip, GlassCard, LoadingState, ScreenBackground } from '@/components/ui';
+import { colors, spacing, typography } from '@/theme';
+import { useSettingsStore } from '@/store/settingsStore';
+import { haptics } from '@/services/haptics';
+
+const TIME_PRESETS = [
+  { label: 'Morning · 8:00', hour: 8, minute: 0 },
+  { label: 'Midday · 13:00', hour: 13, minute: 0 },
+  { label: 'Evening · 19:00', hour: 19, minute: 0 },
+  { label: 'Night · 21:00', hour: 21, minute: 0 },
+];
+
+function formatTime(hour: number, minute: number): string {
+  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
+export default function SettingsScreen() {
+  const {
+    remindersEnabled,
+    reminderHour,
+    reminderMinute,
+    permissionStatus,
+    hasHydrated,
+    setRemindersEnabled,
+    setReminderTime,
+    syncReminder,
+  } = useSettingsStore();
+
+  useEffect(() => {
+    syncReminder().catch(() => {});
+  }, [syncReminder]);
+
+  if (!hasHydrated) {
+    return (
+      <ScreenBackground>
+        <LoadingState />
+      </ScreenBackground>
+    );
+  }
+
+  const permissionDenied = remindersEnabled && permissionStatus === 'denied';
+
+  return (
+    <ScreenBackground>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Settings</Text>
+        <Pressable hitSlop={8} onPress={() => router.back()}>
+          <Ionicons name="close" size={24} color={colors.textSecondary} />
+        </Pressable>
+      </View>
+
+      <GlassCard style={styles.section}>
+        <View style={styles.row}>
+          <View style={styles.rowText}>
+            <Text style={styles.rowTitle}>Daily reminders</Text>
+            <Text style={styles.rowSubtitle}>
+              Get a nudge if you haven&apos;t completed a quest yet today.
+            </Text>
+          </View>
+          <Switch
+            value={remindersEnabled}
+            onValueChange={(value) => {
+              haptics.select();
+              setRemindersEnabled(value).catch(() => {});
+            }}
+            trackColor={{ false: colors.glass, true: colors.primary }}
+            thumbColor={colors.textPrimary}
+          />
+        </View>
+
+        {permissionDenied ? (
+          <Text style={styles.warning}>
+            Notifications are disabled for LIFEQUEST in your device settings, so reminders won&apos;t
+            appear. Enable them from your system settings to receive nudges.
+          </Text>
+        ) : null}
+
+        {remindersEnabled ? (
+          <View style={styles.timeSection}>
+            <Text style={styles.rowSubtitle}>
+              Reminder time: {formatTime(reminderHour, reminderMinute)}
+            </Text>
+            <View style={styles.chipRow}>
+              {TIME_PRESETS.map((preset) => (
+                <Chip
+                  key={preset.label}
+                  label={preset.label}
+                  selected={reminderHour === preset.hour && reminderMinute === preset.minute}
+                  onPress={() => {
+                    haptics.select();
+                    setReminderTime(preset.hour, preset.minute).catch(() => {});
+                  }}
+                />
+              ))}
+            </View>
+          </View>
+        ) : null}
+      </GlassCard>
+    </ScreenBackground>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.lg,
+  },
+  headerTitle: {
+    ...typography.h2,
+    color: colors.textPrimary,
+  },
+  section: {
+    gap: spacing.md,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  rowText: {
+    flex: 1,
+    gap: 2,
+  },
+  rowTitle: {
+    ...typography.bodyRegular,
+    color: colors.textPrimary,
+  },
+  rowSubtitle: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
+  warning: {
+    ...typography.tiny,
+    color: colors.warning,
+  },
+  timeSection: {
+    gap: spacing.sm,
+  },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+});

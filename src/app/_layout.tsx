@@ -19,6 +19,7 @@ import {
   Rajdhani_700Bold,
 } from '@expo-google-fonts/rajdhani';
 import { colors } from '@/theme';
+import { useSettingsStore } from '@/store/settingsStore';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -44,6 +45,11 @@ export default function RootLayout() {
     }
   }, [fontsReady]);
 
+  useEffect(() => {
+    if (!fontsReady) return;
+    useSettingsStore.getState().syncReminder().catch(() => {});
+  }, [fontsReady]);
+
   if (!fontsReady) {
     return null;
   }
@@ -59,6 +65,7 @@ export default function RootLayout() {
           }}
         >
           <Stack.Screen name="quest/new" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
         </Stack>
       </SafeAreaProvider>
     </GestureHandlerRootView>
