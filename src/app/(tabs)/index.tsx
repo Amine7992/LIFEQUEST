@@ -17,12 +17,14 @@ import { useQuestStore } from '@/store/questStore';
 import { getLevelProgress } from '@/utils/xp';
 import { CATEGORY_META } from '@/constants/categories';
 import { haptics } from '@/services/haptics';
+import { useAppReady } from '@/hooks/useAppReady';
 
 export default function WorldScreen() {
   const hero = useHeroStore();
-  const { quests: allQuests, isCompletedToday, hasHydrated: questsHydrated } = useQuestStore();
+  const { quests: allQuests, isCompletedToday } = useQuestStore();
+  const appReady = useAppReady();
 
-  if (!hero.hasHydrated || !questsHydrated) {
+  if (!appReady) {
     return (
       <ScreenBackground>
         <LoadingState />

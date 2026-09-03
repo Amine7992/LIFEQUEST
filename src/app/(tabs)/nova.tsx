@@ -11,6 +11,7 @@ import { computeAchievementStats } from '@/utils/achievements';
 import type { Suggestion } from '@/utils/suggestions';
 import { activeNovaProvider } from '@/services/novaProvider';
 import { haptics } from '@/services/haptics';
+import { useAppReady } from '@/hooks/useAppReady';
 
 interface SuggestionAction {
   label: string;
@@ -45,11 +46,11 @@ function getSuggestionAction(
 
 export default function NovaScreen() {
   const hero = useHeroStore();
-  const { quests, hasHydrated: questsHydrated, completeQuest } = useQuestStore();
-  const { unlockedAt, hasHydrated: achievementsHydrated } = useAchievementStore();
+  const { quests, completeQuest } = useQuestStore();
+  const { unlockedAt } = useAchievementStore();
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
 
-  const dataReady = hero.hasHydrated && questsHydrated && achievementsHydrated;
+  const dataReady = useAppReady();
 
   useEffect(() => {
     if (!dataReady) return;

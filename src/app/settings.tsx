@@ -11,6 +11,7 @@ import { useQuestStore } from '@/store/questStore';
 import { useAchievementStore } from '@/store/achievementStore';
 import { haptics } from '@/services/haptics';
 import { confirmAction } from '@/services/confirm';
+import { useAppReady } from '@/hooks/useAppReady';
 
 const TIME_PRESETS = [
   { label: 'Morning · 8:00', hour: 8, minute: 0 },
@@ -34,6 +35,7 @@ export default function SettingsScreen() {
     setReminderTime,
     syncReminder,
   } = useSettingsStore();
+  const appReady = useAppReady();
 
   useEffect(() => {
     // Wait for hydration — syncing against still-default in-memory settings could
@@ -42,7 +44,7 @@ export default function SettingsScreen() {
     syncReminder().catch(() => {});
   }, [hasHydrated, syncReminder]);
 
-  if (!hasHydrated) {
+  if (!appReady) {
     return (
       <ScreenBackground>
         <LoadingState />

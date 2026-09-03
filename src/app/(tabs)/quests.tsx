@@ -15,35 +15,26 @@ import {
 } from '@/components/ui';
 import { colors, gradients, radii, spacing, typography } from '@/theme';
 import { useQuestStore } from '@/store/questStore';
-import { useHeroStore } from '@/store/heroStore';
-import { useAchievementStore } from '@/store/achievementStore';
 import { haptics } from '@/services/haptics';
 import { confirmAction } from '@/services/confirm';
 import { CATEGORY_META } from '@/constants/categories';
+import { useAppReady } from '@/hooks/useAppReady';
 import type { Quest, QuestCategory } from '@/models';
 
 type CategoryFilter = QuestCategory | 'all';
 
 export default function QuestsScreen() {
-  const {
-    quests,
-    isCompletedToday,
-    completeQuest,
-    archiveQuest,
-    restoreQuest,
-    deleteQuest,
-    hasHydrated: questsHydrated,
-  } = useQuestStore();
-  const heroHydrated = useHeroStore((state) => state.hasHydrated);
-  const achievementsHydrated = useAchievementStore((state) => state.hasHydrated);
+  const { quests, isCompletedToday, completeQuest, archiveQuest, restoreQuest, deleteQuest } =
+    useQuestStore();
+  // completeQuest() also mutates heroStore and achievementStore, so all stores must be
+  // hydrated first — otherwise a completion could apply on top of default (not yet
+  // loaded) state, which then gets silently overwritten once that store's real
+  // persisted data finishes loading.
+  const appReady = useAppReady();
   const [view, setView] = useState<'active' | 'archived'>('active');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
 
-  // completeQuest() mutates heroStore and achievementStore too, so all three must be
-  // hydrated first — otherwise a completion could apply on top of default (not yet
-  // loaded) hero/achievement state, which then gets silently overwritten once that
-  // store's real persisted data finishes loading.
-  if (!questsHydrated || !heroHydrated || !achievementsHydrated) {
+  if (!appReady) {
     return (
       <ScreenBackground>
         <LoadingState />

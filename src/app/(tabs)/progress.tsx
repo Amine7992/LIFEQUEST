@@ -9,14 +9,16 @@ import { getLevelProgress } from '@/utils/xp';
 import { computeAchievementStats } from '@/utils/achievements';
 import { CATEGORY_META } from '@/constants/categories';
 import { SEED_ACHIEVEMENTS } from '@/data/seedAchievements';
+import { useAppReady } from '@/hooks/useAppReady';
 import type { QuestCategory } from '@/models';
 
 export default function ProgressScreen() {
   const hero = useHeroStore();
-  const { quests: allQuests, hasHydrated: questsHydrated } = useQuestStore();
-  const { unlockedAt, hasHydrated: achievementsHydrated } = useAchievementStore();
+  const { quests: allQuests } = useQuestStore();
+  const { unlockedAt } = useAchievementStore();
+  const appReady = useAppReady();
 
-  if (!hero.hasHydrated || !questsHydrated || !achievementsHydrated) {
+  if (!appReady) {
     return (
       <ScreenBackground>
         <LoadingState />

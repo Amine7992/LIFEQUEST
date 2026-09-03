@@ -9,14 +9,16 @@ import { useQuestStore } from '@/store/questStore';
 import { getLevelProgress } from '@/utils/xp';
 import { SEED_TITLES } from '@/data/seedTitles';
 import { haptics } from '@/services/haptics';
+import { useAppReady } from '@/hooks/useAppReady';
 
 export default function HeroScreen() {
   const hero = useHeroStore();
-  const { quests: allQuests, hasHydrated: questsHydrated } = useQuestStore();
+  const { quests: allQuests } = useQuestStore();
+  const appReady = useAppReady();
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(hero.name);
 
-  if (!hero.hasHydrated || !questsHydrated) {
+  if (!appReady) {
     return (
       <ScreenBackground>
         <LoadingState />
