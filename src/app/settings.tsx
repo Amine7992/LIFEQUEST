@@ -36,8 +36,11 @@ export default function SettingsScreen() {
   } = useSettingsStore();
 
   useEffect(() => {
+    // Wait for hydration — syncing against still-default in-memory settings could
+    // schedule a reminder that doesn't match what the user actually saved.
+    if (!hasHydrated) return;
     syncReminder().catch(() => {});
-  }, [syncReminder]);
+  }, [hasHydrated, syncReminder]);
 
   if (!hasHydrated) {
     return (
