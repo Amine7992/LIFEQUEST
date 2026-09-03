@@ -15,6 +15,7 @@ import { colors, gradients, radii, spacing, typography } from '@/theme';
 import { useHeroStore } from '@/store/heroStore';
 import { useQuestStore } from '@/store/questStore';
 import { getLevelProgress } from '@/utils/xp';
+import { computeAchievementStats } from '@/utils/achievements';
 import { CATEGORY_META } from '@/constants/categories';
 import { haptics } from '@/services/haptics';
 import { useAppReady } from '@/hooks/useAppReady';
@@ -35,7 +36,9 @@ export default function WorldScreen() {
   const quests = allQuests.filter((q) => !q.archived);
   const progress = getLevelProgress(hero.totalXp);
   const completedToday = quests.filter((q) => isCompletedToday(q)).length;
-  const bestStreak = quests.reduce((max, q) => Math.max(max, q.streak), 0);
+  // Lifetime best streak, matching how achievements are unlocked — archiving a quest
+  // shouldn't make an already-earned streak disappear from the displayed stat.
+  const bestStreak = computeAchievementStats(allQuests, hero).streak;
   const worldStage = Math.min(5, Math.floor(progress.level / 3) + 1);
 
   return (

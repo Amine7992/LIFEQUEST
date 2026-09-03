@@ -7,6 +7,7 @@ import { colors, gradients, radii, spacing, typography } from '@/theme';
 import { useHeroStore } from '@/store/heroStore';
 import { useQuestStore } from '@/store/questStore';
 import { getLevelProgress } from '@/utils/xp';
+import { computeAchievementStats } from '@/utils/achievements';
 import { SEED_TITLES } from '@/data/seedTitles';
 import { haptics } from '@/services/haptics';
 import { useAppReady } from '@/hooks/useAppReady';
@@ -28,13 +29,15 @@ export default function HeroScreen() {
 
   const quests = allQuests.filter((q) => !q.archived);
   const progress = getLevelProgress(hero.totalXp);
-  const bestStreak = quests.reduce((max, q) => Math.max(max, q.streak), 0);
+  // Lifetime best streak, matching how achievements are unlocked — archiving a quest
+  // shouldn't make an already-earned streak disappear from the displayed stat.
+  const bestStreak = computeAchievementStats(allQuests, hero).streak;
   const questsCompleted = quests.filter((q) => q.lastCompletedAt !== null).length;
 
   const stats = [
     { icon: 'trophy', label: 'Level', value: progress.level, color: colors.gold },
     { icon: 'flame', label: 'Best Streak', value: bestStreak, color: colors.danger },
-    { icon: 'flag', label: 'Active Quests', value: questsCompleted, color: colors.secondary },
+    { icon: 'flag', label: 'Quests Completed', value: questsCompleted, color: colors.secondary },
     { icon: 'star', label: 'Total XP', value: hero.totalXp, color: colors.primary },
   ] as const;
 
