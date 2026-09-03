@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -20,6 +20,7 @@ import {
 } from '@expo-google-fonts/rajdhani';
 import { colors } from '@/theme';
 import { useSettingsStore } from '@/store/settingsStore';
+import { addNotificationResponseListener, wasLaunchedByNotification } from '@/services/notifications';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -48,6 +49,21 @@ export default function RootLayout() {
   useEffect(() => {
     if (!fontsReady) return;
     useSettingsStore.getState().syncReminder().catch(() => {});
+  }, [fontsReady]);
+
+  useEffect(() => {
+    if (!fontsReady) return;
+
+    wasLaunchedByNotification()
+      .then((launched) => {
+        if (launched) router.push('/quests');
+      })
+      .catch(() => {});
+
+    const subscription = addNotificationResponseListener(() => {
+      router.push('/quests');
+    });
+    return () => subscription.remove();
   }, [fontsReady]);
 
   if (!fontsReady) {

@@ -68,3 +68,17 @@ export async function cancelReminder(notificationId: string | null): Promise<voi
   if (!notificationId) return;
   await Notifications.cancelScheduledNotificationAsync(notificationId).catch(() => {});
 }
+
+/** True if the app was cold-started by the user tapping a notification. */
+export async function wasLaunchedByNotification(): Promise<boolean> {
+  if (Platform.OS === 'web') return false;
+  const response = await Notifications.getLastNotificationResponseAsync();
+  return response !== null;
+}
+
+/** Fires when the user taps a notification while the app is running or backgrounded. */
+export function addNotificationResponseListener(onResponse: () => void): { remove: () => void } {
+  if (Platform.OS === 'web') return { remove: () => {} };
+  const subscription = Notifications.addNotificationResponseReceivedListener(() => onResponse());
+  return { remove: () => subscription.remove() };
+}
