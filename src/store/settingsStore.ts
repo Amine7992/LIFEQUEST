@@ -107,7 +107,9 @@ export const useSettingsStore = create<SettingsState>()(
       name: 'lifequest.settings',
       version: 1,
       storage: createJSONStorage(() => zustandAsyncStorage),
-      onRehydrateStorage: () => (state) => state?.setHasHydrated(true),
+      // Always mark hydration complete, even on failure, so the app never gets
+      // stuck showing a loading state if AsyncStorage is corrupted or unavailable.
+      onRehydrateStorage: () => () => useSettingsStore.getState().setHasHydrated(true),
     }
   )
 );

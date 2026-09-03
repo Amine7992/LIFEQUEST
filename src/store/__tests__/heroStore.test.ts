@@ -1,4 +1,16 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useHeroStore } from '../heroStore';
+
+describe('useHeroStore hydration reliability', () => {
+  it('still marks hasHydrated true even when AsyncStorage fails to read', async () => {
+    jest.spyOn(AsyncStorage, 'getItem').mockRejectedValueOnce(new Error('storage unavailable'));
+    useHeroStore.setState({ hasHydrated: false });
+
+    await useHeroStore.persist.rehydrate();
+
+    expect(useHeroStore.getState().hasHydrated).toBe(true);
+  });
+});
 
 describe('useHeroStore', () => {
   beforeEach(() => {

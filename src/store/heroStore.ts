@@ -61,7 +61,9 @@ export const useHeroStore = create<HeroState>()(
       name: 'lifequest.hero',
       version: 1,
       storage: createJSONStorage(() => zustandAsyncStorage),
-      onRehydrateStorage: () => (state) => state?.setHasHydrated(true),
+      // Always mark hydration complete, even on failure, so the app never gets
+      // stuck showing a loading state if AsyncStorage is corrupted or unavailable.
+      onRehydrateStorage: () => () => useHeroStore.getState().setHasHydrated(true),
     }
   )
 );

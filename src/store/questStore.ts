@@ -145,7 +145,9 @@ export const useQuestStore = create<QuestState>()(
       name: 'lifequest.quests',
       version: 2,
       storage: createJSONStorage(() => zustandAsyncStorage),
-      onRehydrateStorage: () => (state) => state?.setHasHydrated(true),
+      // Always mark hydration complete, even on failure, so the app never gets
+      // stuck showing a loading state if AsyncStorage is corrupted or unavailable.
+      onRehydrateStorage: () => () => useQuestStore.getState().setHasHydrated(true),
       migrate: migrateQuestState,
     }
   )

@@ -45,7 +45,9 @@ export const useAchievementStore = create<AchievementState>()(
       name: 'lifequest.achievements',
       version: 1,
       storage: createJSONStorage(() => zustandAsyncStorage),
-      onRehydrateStorage: () => (state) => state?.setHasHydrated(true),
+      // Always mark hydration complete, even on failure, so the app never gets
+      // stuck showing a loading state if AsyncStorage is corrupted or unavailable.
+      onRehydrateStorage: () => () => useAchievementStore.getState().setHasHydrated(true),
     }
   )
 );
