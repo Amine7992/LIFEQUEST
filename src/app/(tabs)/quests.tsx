@@ -78,8 +78,12 @@ export default function QuestsScreen() {
                   ) : null}
                   <View style={styles.badgeRow}>
                     <Badge label={meta.label} color={meta.color} />
-                    {item.streak > 0 ? (
-                      <Badge label={`${item.streak} day streak`} icon="flame" color={colors.danger} />
+                    {item.frequency !== 'oneTime' && item.streak > 0 ? (
+                      <Badge
+                        label={`${item.streak} ${item.frequency === 'weekly' ? 'week' : 'day'} streak`}
+                        icon="flame"
+                        color={colors.danger}
+                      />
                     ) : null}
                   </View>
                 </View>

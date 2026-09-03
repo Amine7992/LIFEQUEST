@@ -43,7 +43,8 @@ export const useQuestStore = create<QuestState>()(
       hasHydrated: false,
       setHasHydrated: (value) => set({ hasHydrated: value }),
       isCompletedToday: (quest) =>
-        computeNextStreak(quest.lastCompletedAt, quest.streak).alreadyCompletedToday,
+        computeNextStreak(quest.lastCompletedAt, quest.streak, quest.frequency)
+          .alreadyCompletedToday,
       addQuest: (input) => {
         const quest: Quest = {
           ...input,
@@ -68,6 +69,7 @@ export const useQuestStore = create<QuestState>()(
         const { streak, alreadyCompletedToday } = computeNextStreak(
           quest.lastCompletedAt,
           quest.streak,
+          quest.frequency,
           now
         );
 
