@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { GlassCard, LoadingState, ScreenBackground, ScreenHeader } from '@/components/ui';
+import { Button, GlassCard, LoadingState, ScreenBackground, ScreenHeader } from '@/components/ui';
 import { colors, radii, spacing, typography } from '@/theme';
 import { useHeroStore } from '@/store/heroStore';
 import { useQuestStore } from '@/store/questStore';
@@ -9,10 +10,42 @@ import { useAchievementStore } from '@/store/achievementStore';
 import { computeAchievementStats } from '@/utils/achievements';
 import type { Suggestion } from '@/utils/suggestions';
 import { activeNovaProvider } from '@/services/novaProvider';
+import { haptics } from '@/services/haptics';
+
+interface SuggestionAction {
+  label: string;
+  onPress: () => void;
+}
+
+function getSuggestionAction(
+  suggestion: Suggestion,
+  completeQuest: ReturnType<typeof useQuestStore.getState>['completeQuest']
+): SuggestionAction | null {
+  if (suggestion.id.startsWith('streak-')) {
+    const questId = suggestion.id.slice('streak-'.length);
+    return {
+      label: 'Complete now',
+      onPress: () => {
+        const result = completeQuest(questId);
+        if (result.awarded) haptics.success();
+      },
+    };
+  }
+  if (suggestion.id.startsWith('category-') || suggestion.id === 'no-progress-today') {
+    return {
+      label: suggestion.id === 'no-progress-today' ? 'View quests' : 'Add quest',
+      onPress: () => {
+        haptics.select();
+        router.push(suggestion.id === 'no-progress-today' ? '/quests' : '/quest/new');
+      },
+    };
+  }
+  return null;
+}
 
 export default function NovaScreen() {
   const hero = useHeroStore();
-  const { quests, hasHydrated: questsHydrated } = useQuestStore();
+  const { quests, hasHydrated: questsHydrated, completeQuest } = useQuestStore();
   const { unlockedAt, hasHydrated: achievementsHydrated } = useAchievementStore();
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
 
@@ -61,17 +94,30 @@ export default function NovaScreen() {
             </Text>
           </GlassCard>
         ) : (
-          suggestions.map((suggestion) => (
-            <GlassCard key={suggestion.id} glow="cyan" style={styles.suggestionCard}>
-              <View style={styles.suggestionIcon}>
-                <Ionicons name={suggestion.icon} size={20} color={colors.secondary} />
-              </View>
-              <View style={styles.suggestionBody}>
-                <Text style={styles.suggestionTitle}>{suggestion.title}</Text>
-                <Text style={styles.suggestionDescription}>{suggestion.description}</Text>
-              </View>
-            </GlassCard>
-          ))
+          suggestions.map((suggestion) => {
+            const action = getSuggestionAction(suggestion, completeQuest);
+            return (
+              <GlassCard key={suggestion.id} glow="cyan" style={styles.suggestionCard}>
+                <View style={styles.suggestionRow}>
+                  <View style={styles.suggestionIcon}>
+                    <Ionicons name={suggestion.icon} size={20} color={colors.secondary} />
+                  </View>
+                  <View style={styles.suggestionBody}>
+                    <Text style={styles.suggestionTitle}>{suggestion.title}</Text>
+                    <Text style={styles.suggestionDescription}>{suggestion.description}</Text>
+                  </View>
+                </View>
+                {action ? (
+                  <Button
+                    label={action.label}
+                    variant="ghost"
+                    onPress={action.onPress}
+                    style={styles.suggestionAction}
+                  />
+                ) : null}
+              </GlassCard>
+            );
+          })
         )}
       </ScrollView>
     </ScreenBackground>
@@ -97,9 +143,15 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   suggestionCard: {
+    gap: spacing.sm,
+  },
+  suggestionRow: {
     flexDirection: 'row',
     gap: spacing.md,
     alignItems: 'flex-start',
+  },
+  suggestionAction: {
+    alignSelf: 'flex-end',
   },
   suggestionIcon: {
     width: 36,
