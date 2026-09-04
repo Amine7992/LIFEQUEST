@@ -18,6 +18,7 @@ export interface CompletionResult {
   streak: number;
   unlocked: Achievement[];
   leveledUp: boolean;
+  level: number;
 }
 
 export interface NewQuestInput {
@@ -99,9 +100,19 @@ export const useQuestStore = create<QuestState>()(
         set({ quests: SEED_QUESTS.map((quest) => ({ ...quest })) });
       },
       completeQuest: (id) => {
+        const currentLevel = () => getLevelProgress(useHeroStore.getState().totalXp).level;
         const quest = get().quests.find((q) => q.id === id);
-        if (!quest)
-          return { awarded: false, xp: 0, gold: 0, streak: 0, unlocked: [], leveledUp: false };
+        if (!quest) {
+          return {
+            awarded: false,
+            xp: 0,
+            gold: 0,
+            streak: 0,
+            unlocked: [],
+            leveledUp: false,
+            level: currentLevel(),
+          };
+        }
 
         const now = new Date();
         const { streak, alreadyCompletedToday } = computeNextStreak(
@@ -112,10 +123,18 @@ export const useQuestStore = create<QuestState>()(
         );
 
         if (alreadyCompletedToday) {
-          return { awarded: false, xp: 0, gold: 0, streak, unlocked: [], leveledUp: false };
+          return {
+            awarded: false,
+            xp: 0,
+            gold: 0,
+            streak,
+            unlocked: [],
+            leveledUp: false,
+            level: currentLevel(),
+          };
         }
 
-        const levelBefore = getLevelProgress(useHeroStore.getState().totalXp).level;
+        const levelBefore = currentLevel();
 
         set((state) => ({
           quests: state.quests.map((q) =>
@@ -147,6 +166,7 @@ export const useQuestStore = create<QuestState>()(
           streak,
           unlocked,
           leveledUp,
+          level: levelAfter,
         };
       },
     }),

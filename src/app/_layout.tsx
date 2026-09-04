@@ -25,6 +25,7 @@ import {
   wasLaunchedByNotification,
 } from '@/services/notifications';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { CelebrationOverlay } from '@/components/CelebrationOverlay';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -98,6 +99,7 @@ export default function RootLayout() {
             <Stack.Screen name="quest/new" options={{ presentation: 'modal' }} />
             <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
           </Stack>
+          <CelebrationOverlay />
         </ErrorBoundary>
       </SafeAreaProvider>
     </GestureHandlerRootView>

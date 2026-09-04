@@ -138,6 +138,7 @@ describe('useQuestStore', () => {
         streak: 0,
         unlocked: [],
         leveledUp: false,
+        level: 1,
       });
     });
 
@@ -148,6 +149,7 @@ describe('useQuestStore', () => {
       const result = useQuestStore.getState().completeQuest(id);
 
       expect(result.leveledUp).toBe(true);
+      expect(result.level).toBe(2);
     });
 
     it('does not report leveledUp when XP stays within the same level', () => {
