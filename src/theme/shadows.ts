@@ -1,12 +1,13 @@
 import { Platform } from 'react-native';
+import { colors } from './colors';
 
-function glow(color: string, elevation: number) {
+function glow(color: string, opacity: number, radius: number, offsetY: number, elevation: number) {
   return Platform.select({
     ios: {
       shadowColor: color,
-      shadowOpacity: 0.45,
-      shadowRadius: elevation * 1.6,
-      shadowOffset: { width: 0, height: elevation * 0.5 },
+      shadowOpacity: opacity,
+      shadowRadius: radius,
+      shadowOffset: { width: 0, height: offsetY },
     },
     android: { elevation },
     default: {},
@@ -14,8 +15,8 @@ function glow(color: string, elevation: number) {
 }
 
 export const shadows = {
-  card: glow('#000000', 6),
-  primaryGlow: glow('#7C5CFC', 10),
-  cyanGlow: glow('#22D3EE', 10),
-  goldGlow: glow('#FBBF24', 8),
+  card: glow('#000000', 0.3, 12, 6, 6),
+  primaryGlow: glow(colors.primary, 0.35, 18, 8, 8),
+  cyanGlow: glow(colors.secondary, 0.35, 18, 8, 8),
+  goldGlow: glow(colors.gold, 0.35, 18, 8, 8),
 };
