@@ -1,19 +1,11 @@
 import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import {
-  Badge,
-  Button,
-  Chip,
-  EmptyState,
-  GlassCard,
-  LoadingState,
-  ScreenBackground,
-  ScreenHeader,
-} from '@/components/ui';
-import { colors, gradients, radii, spacing, typography } from '@/theme';
+import { Chip, EmptyState, LoadingState, ScreenBackground, ScreenHeader } from '@/components/ui';
+import { QuestCard } from '@/components/quests/QuestCard';
+import { colors, gradients, radii, spacing } from '@/theme';
 import { useQuestStore } from '@/store/questStore';
 import { haptics } from '@/services/haptics';
 import { confirmAction } from '@/services/confirm';
@@ -48,10 +40,7 @@ export default function QuestsScreen() {
   const listData = (view === 'active' ? activeQuests : archivedQuests).filter(
     (q) => categoryFilter === 'all' || q.category === categoryFilter
   );
-
-  const handleComplete = (quest: Quest) => {
-    celebrateCompletion(completeQuest(quest.id));
-  };
+  const archived = view === 'archived';
 
   const handleDelete = async (quest: Quest) => {
     haptics.warning();
@@ -65,47 +54,40 @@ export default function QuestsScreen() {
 
   return (
     <ScreenBackground>
-      <FlatList
-        data={listData}
-        keyExtractor={(item) => item.id}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}
-        ListHeaderComponent={
-          <View style={styles.headerWrap}>
-            <ScreenHeader
-              eyebrow="QUESTS"
-              title="Today's Quests"
-              subtitle="Complete quests to earn XP, gold and grow your streaks."
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <View style={styles.headerWrap}>
+          <ScreenHeader
+            eyebrow="QUESTS"
+            title="Today's Quests"
+            subtitle="Complete quests to earn XP, gold and grow your streaks."
+          />
+          <View style={styles.viewToggle}>
+            <Chip label="Active" selected={view === 'active'} onPress={() => setView('active')} />
+            <Chip
+              label={archivedQuests.length > 0 ? `Archived (${archivedQuests.length})` : 'Archived'}
+              selected={view === 'archived'}
+              onPress={() => setView('archived')}
             />
-            <View style={styles.viewToggle}>
-              <Chip label="Active" selected={view === 'active'} onPress={() => setView('active')} />
-              <Chip
-                label={
-                  archivedQuests.length > 0 ? `Archived (${archivedQuests.length})` : 'Archived'
-                }
-                selected={view === 'archived'}
-                onPress={() => setView('archived')}
-              />
-            </View>
-            <View style={styles.categoryFilterRow}>
-              <Chip
-                label="All"
-                selected={categoryFilter === 'all'}
-                onPress={() => setCategoryFilter('all')}
-              />
-              {(Object.keys(CATEGORY_META) as QuestCategory[]).map((category) => (
-                <Chip
-                  key={category}
-                  label={CATEGORY_META[category].label}
-                  color={CATEGORY_META[category].color}
-                  selected={categoryFilter === category}
-                  onPress={() => setCategoryFilter(category)}
-                />
-              ))}
-            </View>
           </View>
-        }
-        ListEmptyComponent={
+          <View style={styles.categoryFilterRow}>
+            <Chip
+              label="All"
+              selected={categoryFilter === 'all'}
+              onPress={() => setCategoryFilter('all')}
+            />
+            {(Object.keys(CATEGORY_META) as QuestCategory[]).map((category) => (
+              <Chip
+                key={category}
+                label={CATEGORY_META[category].label}
+                color={CATEGORY_META[category].color}
+                selected={categoryFilter === category}
+                onPress={() => setCategoryFilter(category)}
+              />
+            ))}
+          </View>
+        </View>
+
+        {listData.length === 0 ? (
           categoryFilter !== 'all' ? (
             <EmptyState
               icon="filter-outline"
@@ -125,105 +107,29 @@ export default function QuestsScreen() {
               subtitle="Quests you archive will show up here."
             />
           )
-        }
-        ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
-        renderItem={({ item }) => {
-          const done = isCompletedToday(item);
-          const meta = CATEGORY_META[item.category];
-          const archived = view === 'archived';
-          return (
-            <GlassCard
-              glow={!archived && done ? 'primary' : 'none'}
-              style={archived && styles.archivedCard}
-            >
-              <View style={styles.row}>
-                <View style={[styles.icon, { backgroundColor: meta.color + '22' }]}>
-                  <Ionicons name={meta.icon} size={20} color={meta.color} />
-                </View>
-                <View style={styles.textWrap}>
-                  <Text style={styles.title}>{item.title}</Text>
-                  {item.description ? (
-                    <Text style={styles.description}>{item.description}</Text>
-                  ) : null}
-                  <View style={styles.badgeRow}>
-                    <Badge label={meta.label} color={meta.color} />
-                    {item.frequency !== 'oneTime' && item.streak > 0 ? (
-                      <Badge
-                        label={`${item.streak} ${item.frequency === 'weekly' ? 'week' : 'day'} streak`}
-                        icon="flame"
-                        color={colors.danger}
-                      />
-                    ) : null}
-                  </View>
-                </View>
-                <View style={styles.rowActions}>
-                  {archived ? (
-                    <Pressable
-                      hitSlop={8}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Permanently delete ${item.title}`}
-                      onPress={() => handleDelete(item)}
-                    >
-                      <Ionicons name="trash-outline" size={18} color={colors.danger} />
-                    </Pressable>
-                  ) : (
-                    <>
-                      <Pressable
-                        hitSlop={8}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Edit ${item.title}`}
-                        onPress={() => {
-                          haptics.select();
-                          router.push({ pathname: '/quest/new', params: { id: item.id } });
-                        }}
-                      >
-                        <Ionicons name="pencil-outline" size={18} color={colors.textTertiary} />
-                      </Pressable>
-                      <Pressable
-                        hitSlop={8}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Archive ${item.title}`}
-                        onPress={() => {
-                          haptics.select();
-                          archiveQuest(item.id);
-                        }}
-                      >
-                        <Ionicons
-                          name="close-circle-outline"
-                          size={20}
-                          color={colors.textTertiary}
-                        />
-                      </Pressable>
-                    </>
-                  )}
-                </View>
-              </View>
-              <View style={styles.footerRow}>
-                <Text style={styles.reward}>
-                  +{item.xpReward} XP · +{item.goldReward} gold
-                </Text>
-                {archived ? (
-                  <Button
-                    label="Restore"
-                    variant="ghost"
-                    onPress={() => {
-                      haptics.select();
-                      restoreQuest(item.id);
-                    }}
-                  />
-                ) : (
-                  <Button
-                    label={done ? 'Done' : 'Complete'}
-                    variant={done ? 'ghost' : 'primary'}
-                    disabled={done}
-                    onPress={() => handleComplete(item)}
-                  />
-                )}
-              </View>
-            </GlassCard>
-          );
-        }}
-      />
+        ) : (
+          <View style={styles.list}>
+            {listData.map((item) => (
+              <QuestCard
+                key={item.id}
+                quest={item}
+                archived={archived}
+                done={isCompletedToday(item)}
+                onComplete={() => celebrateCompletion(completeQuest(item.id))}
+                onArchive={() => {
+                  haptics.select();
+                  archiveQuest(item.id);
+                }}
+                onRestore={() => {
+                  haptics.select();
+                  restoreQuest(item.id);
+                }}
+                onDelete={() => handleDelete(item)}
+              />
+            ))}
+          </View>
+        )}
+      </ScrollView>
 
       <Pressable
         style={styles.fab}
@@ -260,57 +166,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginBottom: spacing.md,
   },
-  archivedCard: {
-    opacity: 0.7,
-  },
-  row: {
-    flexDirection: 'row',
+  list: {
     gap: spacing.md,
-    marginBottom: spacing.md,
-    alignItems: 'flex-start',
-  },
-  icon: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  textWrap: {
-    flex: 1,
-    gap: 4,
-  },
-  rowActions: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    alignItems: 'center',
-  },
-  title: {
-    ...typography.body,
-    color: colors.textPrimary,
-    fontSize: 17,
-  },
-  description: {
-    ...typography.caption,
-    color: colors.textSecondary,
-  },
-  badgeRow: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-    marginTop: spacing.xs,
-    flexWrap: 'wrap',
-  },
-  footerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  reward: {
-    ...typography.tiny,
-    color: colors.gold,
   },
   fab: {
     position: 'absolute',
