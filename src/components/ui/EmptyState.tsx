@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { colors, spacing, typography } from '@/theme';
 
 interface EmptyStateProps {
@@ -10,13 +11,13 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon, title, subtitle }: EmptyStateProps) {
   return (
-    <View style={styles.wrapper}>
+    <Animated.View entering={FadeIn.duration(280)} style={styles.wrapper}>
       <View style={styles.iconWrapper}>
         <Ionicons name={icon} size={32} color={colors.textSecondary} />
       </View>
       <Text style={styles.title}>{title}</Text>
       {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
-    </View>
+    </Animated.View>
   );
 }
 
