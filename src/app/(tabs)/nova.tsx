@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { Button, GlassCard, LoadingState, ScreenBackground, ScreenHeader } from '@/components/ui';
 import { colors, radii, spacing, typography } from '@/theme';
 import { useHeroStore } from '@/store/heroStore';
@@ -87,36 +88,45 @@ export default function NovaScreen() {
         />
 
         {suggestions.length === 0 ? (
-          <GlassCard glow="cyan" style={styles.emptyCard}>
-            <Ionicons name="sparkles" size={36} color={colors.secondary} />
-            <Text style={styles.emptyTitle}>You&apos;re all caught up</Text>
-            <Text style={styles.emptySubtitle}>
-              No urgent nudges right now — keep completing quests and Nova will surface new ideas.
-            </Text>
-          </GlassCard>
+          <Animated.View entering={FadeInDown.duration(280)}>
+            <GlassCard glow="cyan" style={styles.emptyCard}>
+              <Ionicons name="sparkles" size={36} color={colors.secondary} />
+              <Text style={styles.emptyTitle}>You&apos;re all caught up</Text>
+              <Text style={styles.emptySubtitle}>
+                No urgent nudges right now — keep completing quests and Nova will surface new
+                ideas.
+              </Text>
+            </GlassCard>
+          </Animated.View>
         ) : (
-          suggestions.map((suggestion) => {
+          suggestions.map((suggestion, index) => {
             const action = getSuggestionAction(suggestion, completeQuest);
             return (
-              <GlassCard key={suggestion.id} glow="cyan" style={styles.suggestionCard}>
-                <View style={styles.suggestionRow}>
-                  <View style={styles.suggestionIcon}>
-                    <Ionicons name={suggestion.icon} size={20} color={colors.secondary} />
+              <Animated.View
+                key={suggestion.id}
+                entering={FadeInDown.duration(280).delay(index * 60)}
+                layout={LinearTransition.springify().damping(18)}
+              >
+                <GlassCard glow="cyan" style={styles.suggestionCard}>
+                  <View style={styles.suggestionRow}>
+                    <View style={styles.suggestionIcon}>
+                      <Ionicons name={suggestion.icon} size={20} color={colors.secondary} />
+                    </View>
+                    <View style={styles.suggestionBody}>
+                      <Text style={styles.suggestionTitle}>{suggestion.title}</Text>
+                      <Text style={styles.suggestionDescription}>{suggestion.description}</Text>
+                    </View>
                   </View>
-                  <View style={styles.suggestionBody}>
-                    <Text style={styles.suggestionTitle}>{suggestion.title}</Text>
-                    <Text style={styles.suggestionDescription}>{suggestion.description}</Text>
-                  </View>
-                </View>
-                {action ? (
-                  <Button
-                    label={action.label}
-                    variant="ghost"
-                    onPress={action.onPress}
-                    style={styles.suggestionAction}
-                  />
-                ) : null}
-              </GlassCard>
+                  {action ? (
+                    <Button
+                      label={action.label}
+                      variant="ghost"
+                      onPress={action.onPress}
+                      style={styles.suggestionAction}
+                    />
+                  ) : null}
+                </GlassCard>
+              </Animated.View>
             );
           })
         )}

@@ -1,7 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { GlassCard, LoadingState, ScreenBackground, ScreenHeader } from '@/components/ui';
 import { colors, gradients, radii, spacing, typography } from '@/theme';
 import { useHeroStore } from '@/store/heroStore';
@@ -11,6 +18,77 @@ import { computeAchievementStats } from '@/utils/achievements';
 import { SEED_TITLES } from '@/data/seedTitles';
 import { haptics } from '@/services/haptics';
 import { useAppReady } from '@/hooks/useAppReady';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+interface TitleChipProps {
+  label: string;
+  cost: number;
+  owned: boolean;
+  equipped: boolean;
+  locked: boolean;
+  onPress: () => void;
+}
+
+function TitleChip({ label, cost, owned, equipped, locked, onPress }: TitleChipProps) {
+  const pressScale = useSharedValue(1);
+  const equipScale = useSharedValue(1);
+
+  useEffect(() => {
+    if (equipped) {
+      equipScale.value = withSequence(
+        withTiming(1.06, { duration: 90 }),
+        withSpring(1, { damping: 10, stiffness: 220 })
+      );
+    }
+    // Only pop when this chip becomes equipped, not on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [equipped]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pressScale.value * equipScale.value }],
+  }));
+
+  const accessibilityLabel = equipped
+    ? `${label}, equipped`
+    : owned
+      ? `${label}, unlocked, tap to equip`
+      : `${label}, locked, costs ${cost} gold`;
+
+  return (
+    <AnimatedPressable
+      onPress={onPress}
+      onPressIn={() => {
+        if (!locked) pressScale.value = withTiming(0.94, { duration: 90 });
+      }}
+      onPressOut={() => {
+        pressScale.value = withTiming(1, { duration: 120 });
+      }}
+      disabled={locked}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ selected: equipped, disabled: locked }}
+      style={[
+        styles.titleChip,
+        animatedStyle,
+        equipped && styles.titleChipEquipped,
+        locked && styles.titleChipDisabled,
+      ]}
+    >
+      <Text style={[styles.titleLabel, equipped && styles.titleLabelEquipped]}>{label}</Text>
+      {equipped ? (
+        <Ionicons name="checkmark-circle" size={14} color={colors.secondary} />
+      ) : owned ? (
+        <Text style={styles.titleHint}>Equip</Text>
+      ) : (
+        <View style={styles.titleCostRow}>
+          <Ionicons name="diamond" size={12} color={colors.gold} />
+          <Text style={styles.titleCost}>{cost}</Text>
+        </View>
+      )}
+    </AnimatedPressable>
+  );
+}
 
 export default function HeroScreen() {
   const hero = useHeroStore();
@@ -144,39 +222,16 @@ export default function HeroScreen() {
               const equipped = hero.title === titleDef.label;
               const affordable = hero.gold >= titleDef.cost;
               const locked = !owned && !affordable;
-              const accessibilityLabel = equipped
-                ? `${titleDef.label}, equipped`
-                : owned
-                  ? `${titleDef.label}, unlocked, tap to equip`
-                  : `${titleDef.label}, locked, costs ${titleDef.cost} gold`;
               return (
-                <Pressable
+                <TitleChip
                   key={titleDef.id}
+                  label={titleDef.label}
+                  cost={titleDef.cost}
+                  owned={owned}
+                  equipped={equipped}
+                  locked={locked}
                   onPress={() => handleTitlePress(titleDef.id)}
-                  disabled={locked}
-                  accessibilityRole="button"
-                  accessibilityLabel={accessibilityLabel}
-                  accessibilityState={{ selected: equipped, disabled: locked }}
-                  style={[
-                    styles.titleChip,
-                    equipped && styles.titleChipEquipped,
-                    locked && styles.titleChipDisabled,
-                  ]}
-                >
-                  <Text style={[styles.titleLabel, equipped && styles.titleLabelEquipped]}>
-                    {titleDef.label}
-                  </Text>
-                  {equipped ? (
-                    <Ionicons name="checkmark-circle" size={14} color={colors.secondary} />
-                  ) : owned ? (
-                    <Text style={styles.titleHint}>Equip</Text>
-                  ) : (
-                    <View style={styles.titleCostRow}>
-                      <Ionicons name="diamond" size={12} color={colors.gold} />
-                      <Text style={styles.titleCost}>{titleDef.cost}</Text>
-                    </View>
-                  )}
-                </Pressable>
+                />
               );
             })}
           </View>
