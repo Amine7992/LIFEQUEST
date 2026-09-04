@@ -1,6 +1,7 @@
 export * from './GlassCard';
 export * from './Button';
 export * from './XPBar';
+export * from './AnimatedProgressBar';
 export * from './Badge';
 export * from './Chip';
 export * from './StatPill';

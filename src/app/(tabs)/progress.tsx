@@ -1,6 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { GlassCard, LoadingState, ScreenBackground, ScreenHeader } from '@/components/ui';
+import {
+  AnimatedProgressBar,
+  GlassCard,
+  LoadingState,
+  ScreenBackground,
+  ScreenHeader,
+} from '@/components/ui';
 import { colors, radii, spacing, typography } from '@/theme';
 import { useHeroStore } from '@/store/heroStore';
 import { useQuestStore } from '@/store/questStore';
@@ -83,13 +89,8 @@ export default function ProgressScreen() {
             return (
               <View key={category} style={styles.barRow}>
                 <Text style={styles.barLabel}>{meta.label}</Text>
-                <View style={styles.barTrack}>
-                  <View
-                    style={[
-                      styles.barFill,
-                      { width: `${(count / maxCount) * 100}%`, backgroundColor: meta.color },
-                    ]}
-                  />
+                <View style={styles.barTrackWrap}>
+                  <AnimatedProgressBar progress={count / maxCount} color={meta.color} />
                 </View>
                 <Text style={styles.barCount}>{count}</Text>
               </View>
@@ -134,8 +135,8 @@ export default function ProgressScreen() {
                   </Text>
                   <Text style={styles.achievementDescription}>{achievement.description}</Text>
                   {!unlocked ? (
-                    <View style={styles.achievementTrack}>
-                      <View style={[styles.achievementFill, { width: `${ratio * 100}%` }]} />
+                    <View style={styles.achievementTrackWrap}>
+                      <AnimatedProgressBar progress={ratio} color={colors.gold} height={4} />
                     </View>
                   ) : null}
                 </View>
@@ -187,16 +188,8 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     width: 92,
   },
-  barTrack: {
+  barTrackWrap: {
     flex: 1,
-    height: 8,
-    borderRadius: radii.full,
-    backgroundColor: colors.glass,
-    overflow: 'hidden',
-  },
-  barFill: {
-    height: '100%',
-    borderRadius: radii.full,
   },
   barCount: {
     ...typography.tiny,
@@ -231,16 +224,7 @@ const styles = StyleSheet.create({
     ...typography.tiny,
     color: colors.textTertiary,
   },
-  achievementTrack: {
+  achievementTrackWrap: {
     marginTop: 4,
-    height: 4,
-    borderRadius: radii.full,
-    backgroundColor: colors.glass,
-    overflow: 'hidden',
-  },
-  achievementFill: {
-    height: '100%',
-    borderRadius: radii.full,
-    backgroundColor: colors.gold,
   },
 });
