@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { LinearTransition } from 'react-native-reanimated';
 import {
   AnimatedProgressBar,
   GlassCard,
@@ -105,8 +106,9 @@ export default function ProgressScreen() {
             const value = achievementStats[achievement.metric];
             const ratio = Math.min(1, value / achievement.goal);
             return (
-              <View
+              <Animated.View
                 key={achievement.id}
+                layout={LinearTransition.springify().damping(18)}
                 style={styles.achievementRow}
                 accessible
                 accessibilityLabel={
@@ -140,7 +142,7 @@ export default function ProgressScreen() {
                     </View>
                   ) : null}
                 </View>
-              </View>
+              </Animated.View>
             );
           })}
         </GlassCard>
